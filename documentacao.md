@@ -11,7 +11,7 @@ O projeto quer integrar as três fontes numa arquitetura Big Data, entre 2021 e 
 - Que parte da variação se explica pela meteorologia? Por exemplo, os picos de inverno e de verão.
 - Que concelhos consomem mais ou menos por residente, e porquê?
 
-## Arquitetura e Stack:
+## Arquitetura:
 
 - Ingestão: scripts Python agendados (Airflow ou cron). Fazem download do CSV/API da E-REDES, chamam a API do Open-Meteo
   (uma coordenada por concelho, ~278) e importam o export da PORDATA.
@@ -25,6 +25,26 @@ O projeto quer integrar as três fontes numa arquitetura Big Data, entre 2021 e 
 - Consulta e visualização NoSQL: MongoDB para guardar as respostas JSON em bruto do Open-Meteo, uma por concelho. É um
   caso natural de documentos com o schema da API. Depois, o Trino tem um conector para MongoDB, por isso dá para mostrar
   uma query que junta MongoDB e Iceberg.
+
+## Stack:
+
+- Infra: Docker Compose
+  - Instalação e reprodução do ambiente
+- Ingestão: Python
+  - Recolher dados das três fontes
+- Armazenamento/Object Storage: SeaweedFS (S3)
+  - Armazenamento compatível com S3 
+- Formato de ficheiros: Parquet
+  - Armazenamento colunar, otimização 
+- Formato de tabelas: Apache Iceberg
+  - Gestão de tabelas analíticas 
+- Processamento: PySpark
+  - Limpeza, transformação e agregação 
+- SQL: Trino
+  - Consulta e visualização 
+- NoSQL: MongoDB
+  - Guardar respostas JSON em bruto
+
 
 ## Fontes:
 
