@@ -1,6 +1,6 @@
 ## Problema:
 
-- O consumo de eletricidade varia muito entre os concelhos de Portugal Continental e ao
+O consumo de eletricidade varia muito entre os concelhos de Portugal Continental e ao
   longo do ano. Hoje não há uma visão integrada que explique se essas diferenças vêm do clima (temperatura e chuva), da
   população ou de outros fatores, porque os dados estão dispersos por fontes com formatos e granularidades diferentes:
   E-REDES mensal, Open-Meteo horária e PORDATA anual.
