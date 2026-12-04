@@ -72,7 +72,7 @@ O dataset apresenta uma estrutura tabular com sete colunas relevantes, organizad
 
 ### Volume estimado após transformação
 
-Como o projeto abrange exclusivamente os municípios de Portugal Continental, uma vez que a E-REDES não tem cobertura nas ilhas, visto que não opera na Madeira nem nos Açores, serão consideradas apenas as linhas classificadas como `Município`.
+Como o projeto abrange exclusivamente os municípios de Portugal Continental, uma vez que a E-REDES não tem cobertura nas ilhas e não opera na Madeira nem nos Açores, serão consideradas apenas as linhas classificadas como `Município`.
 
 Após a transformação para long format:
 
