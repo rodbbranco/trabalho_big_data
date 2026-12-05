@@ -1,0 +1,5 @@
+src/data/open_meteo/caop/*.gpkg
+.DS_Store
+.idea/
+.venv/
+__pycache__/
