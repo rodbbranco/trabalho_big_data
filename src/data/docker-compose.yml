@@ -1,0 +1,18 @@
+services:
+  seaweedfs:
+    image: chrislusf/seaweedfs:latest
+    container_name: energy-seaweedfs
+    command: server -dir=/data -s3
+
+    ports:
+      - "127.0.0.1:9333:9333" # gestão volumes - master
+      - "127.0.0.1:8888:8888" # gestão ficheiros - filer
+      - "127.0.0.1:8333:8333" # s3 gateway
+
+    volumes:
+      - seaweedfs_data:/data
+
+    restart: unless-stopped
+
+volumes:
+  seaweedfs_data:
