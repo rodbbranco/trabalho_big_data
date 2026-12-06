@@ -58,8 +58,10 @@ src/
 │   └── pordata/
 │       ├── raw.py              # Script de ingestão
 │       └── curated.py           # Script de curadoria
-├── docker-compose.yml
-└── requirements.txt
+├── lib/
+│   └── pordata/
+│       └── py-pordata.txt        # libraries para executar os scripts 
+└── docker-compose.yml
 ```
 
 ## 4. Configuração do Object Storage
