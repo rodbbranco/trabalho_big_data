@@ -56,13 +56,11 @@ src/
 │       └── populacao_por_municipio_2021-2025.csv
 ├── ingest/
 │   └── pordata/
-│       ├── ingest.py              # Nome sugerido para o script de ingestão
-│       └── transform.py           # Script de curadoria
+│       ├── raw.py              # Script de ingestão
+│       └── curated.py           # Script de curadoria
 ├── docker-compose.yml
 └── requirements.txt
 ```
-
-O CSV local inicialmente apresentado como `population.csv` aparece posteriormente com o nome `populacao_por_municipio_2021-2025.csv`. Utiliza-se neste documento o nome final confirmado. O nome exato do script de ingestão não foi confirmado após a reorganização; `ingest.py` é uma convenção para o exemplo reproduzível.
 
 ## 4. Configuração do Object Storage
 
@@ -214,8 +212,6 @@ O ambiente `.venv` não deve ser distribuído com o código. As versões exatas 
 | Licenciamento | Acesso público; condições específicas de reutilização/redistribuição a confirmar |
 
 URL: https://www.pordata.pt/municipios/populacao+residente+total-359
-
-O documento `pordata-dataset.md` contém a caracterização mais detalhada do Excel originalmente analisado. O CSV efetivamente utilizado apresenta `Zona` em vez de `Anos` como coluna geográfica. Não se deve confundir o tamanho do Excel original com o do CSV. A listagem local anterior reportou 21 146 bytes para `population.csv`, mas não foi medida novamente após a alteração do nome.
 
 Excerto confirmado do CSV:
 
