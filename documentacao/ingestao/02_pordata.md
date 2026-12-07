@@ -3,7 +3,7 @@
 **Projeto Integrado de Big Data | 2026/2027**  
 **Tema:** Análise do Consumo de Energia Elétrica em Portugal: Relação com as Condições Meteorológicas e a População Residente  
 **Âmbito:** Portugal Continental, 2021–2025  
-**Estado:** ingestão e curadoria concluídas; integração com Iceberg, Trino e NoSQL pendente.
+**Estado:** download automático, conversão, ingestão e curadoria validados individualmente pelo utilizador; teste integrado após reinicialização do armazenamento por confirmar. Iceberg, Trino e NoSQL pendentes.
 
 ## 1. Objetivo e enquadramento
 
@@ -11,13 +11,17 @@ Implementar uma pipeline reproduzível de recolha, armazenamento e preparação 
 
 Esta etapa responde aos requisitos da primeira entrega relativos à ingestão batch, Object Storage compatível com S3, organização em zonas e armazenamento em Parquet. A tabela Iceberg e o sistema NoSQL são requisitos adicionais ainda não concluídos por esta pipeline.
 
-A ingestão é batch porque processa um conjunto finito de dados históricos numa execução discreta, sem um fluxo contínuo de eventos. Não requer Kafka, Spark ou um agendador. A atualização da fonte é anual e pode incluir revisões históricas; a execução da pipeline é manual, através de scripts reproduzíveis.
+A ingestão é batch porque processa um conjunto finito de dados históricos numa execução discreta, sem um fluxo contínuo de eventos. Não requer Kafka, Spark ou um agendador. A atualização da fonte é anual e pode incluir revisões históricas; a execução é desencadeada manualmente através de `pipeline.py`, mas as quatro etapas decorrem automaticamente, sem intervenção manual quando os seletores funcionam. Não existe agendamento periódico.
 
 ## 2. Arquitetura e responsabilidades
 
 ```mermaid
 flowchart TD
-    A[CSV PORDATA local] --> B[Python + boto3: ingestão batch]
+    O[pipeline.py: orquestração] -.-> P[PORDATA: tabela filtrada]
+    P --> Q[Playwright: download XLSX]
+    Q --> R[Pandas e OpenPyXL: conversão CSV]
+    R --> A[CSV PORDATA local]
+    A --> B[Python + boto3: ingestão batch]
     B --> C[SeaweedFS: raw / CSV]
     C --> D[Pandas: filtragem, tipos e unpivot]
     E[CSV de centroides CAOP2025] --> F[Merge por nome do concelho]
@@ -33,6 +37,9 @@ flowchart TD
 | SeaweedFS | Armazenamento de objetos através de API S3 |
 | AWS CLI | Inicialização dos buckets |
 | Python 3.13.17 | Execução dos scripts de ingestão e transformação |
+| Playwright / Chromium | Navegação, consentimento de cookies e download automático do XLSX |
+| OpenPyXL | Leitura do XLSX pelo Pandas |
+| subprocess | Orquestração sequencial dos scripts Python |
 | boto3 | Leitura e escrita de objetos S3 |
 | Pandas | Manipulação tabular e integração geográfica |
 | PyArrow | Serialização colunar em Parquet |
@@ -53,11 +60,15 @@ src/
 │   │       ├── centroides_concelhos.py
 │   │       └── concelhos_centroides.csv
 │   └── pordata/
+│       ├── pordata_download.xlsx
 │       └── populacao_por_municipio_2021-2025.csv
 ├── ingest/
 │   └── pordata/
-│       ├── raw.py              # Script de ingestão
-│       └── curated.py           # Script de curadoria
+│       ├── pipeline.py           # Orquestrador
+│       ├── download.py              # Download automático do XLSX com Playwright
+│       ├── convert.py              # Conversão e preparação estrutural do XLSX para CSV
+│       ├── batch.py              # Script de ingestão / raw
+│       └── transform.py           # Script de curadoria / curated (parquet)
 ├── lib/
 │   └── pordata/
 │       └── py-pordata.txt        # libraries para executar os scripts 
@@ -171,7 +182,7 @@ curl.exe http://localhost:8333/raw/test.txt
 
 | Bucket | Finalidade |
 |---|---|
-| raw | Preservar os dados de entrada sem alterações durante a ingestão |
+| raw | Preservar o CSV convertido sem alterações durante a ingestão |
 | curated | Dados filtrados, normalizados e preparados em Parquet |
 | analytics | Resultados analíticos ou tabelas integradas (a preencher posteriormente) |
 
@@ -186,17 +197,27 @@ py -3.13 -m venv .venv
 Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope Process
 .\.venv\Scripts\Activate.ps1
 python --version
-python -m pip install boto3 pandas pyarrow
-python -m pip freeze | Set-Content -Encoding ascii requirements.txt
+python -m pip install -r .\lib\pordata\py-pordata.txt
+python -m playwright install chromium
 ```
 
 - `-m` executa um módulo Python; `venv` cria um ambiente isolado.
 - A política `RemoteSigned` com âmbito `Process` aplica-se apenas à sessão PowerShell atual e foi necessária devido ao bloqueio de scripts de ativação.
-- `pip install` instala as dependências no ambiente ativo, independentemente da pasta atual.
-- `pip freeze` lista versões instaladas; o pipe encaminha o resultado para `Set-Content`. Executar este último comando em `src`, para atualizar o `requirements.txt` correto.
-- Para reproduzir o ambiente, criar e ativar um novo `.venv` e executar `python -m pip install -r requirements.txt`.
+- `pip install -r` instala as dependências indicadas no ficheiro.
+- `playwright install chromium` instala o browser necessário, separadamente das bibliotecas Python.
+- `pip check` verifica a compatibilidade das dependências instaladas.
 
-O ambiente `.venv` não deve ser distribuído com o código. As versões exatas das bibliotecas constam do `requirements.txt` local, não fornecido para esta documentação.
+Dependências diretas da pipeline PORDATA (`src/lib/pordata/py-pordata.txt`), com as versões comunicadas pelo utilizador:
+
+```text
+boto3==1.44.19
+openpyxl==3.1.5
+pandas==3.1.2
+playwright==1.65.3
+pyarrow==26.0.1
+```
+
+As dependências transitivas são instaladas pelo pip. Para registar todas as versões do ambiente, pode usar-se `python -m pip freeze`; num ambiente partilhado, o resultado inclui bibliotecas de outras pipelines. BeautifulSoup e requests não são necessários à implementação PORDATA atual; requests pode continuar a ser necessário para outros datasets. O ambiente `.venv` não deve ser distribuído com o código.
 
 ## 6. Caracterização da entrada PORDATA
 
@@ -206,14 +227,17 @@ O ambiente `.venv` não deve ser distribuído com o código. As versões exatas 
 | Produtor estatístico | INE |
 | Granularidade temporal | Anual |
 | Período | 2021–2025 |
-| Formato utilizado na ingestão | CSV, separado por vírgulas |
+| Formato de exportação da fonte | XLSX |
+| Formato utilizado na ingestão | CSV convertido, separado por vírgulas |
 | Estrutura | Wide format: uma coluna por ano |
 | Linhas observadas | 310 |
 | Colunas observadas | 7 |
 | Municípios após filtragem | 278 |
 | Licenciamento | Acesso público; condições específicas de reutilização/redistribuição a confirmar |
 
-URL: https://www.pordata.pt/municipios/populacao+residente+total-359
+Indicador: https://www.pordata.pt/municipios/populacao+residente+total-359
+
+Tabela previamente filtrada utilizada no download: https://www.pordata.pt/db/municipios/ambiente+de+consulta/tabela/5844763
 
 Excerto confirmado do CSV:
 
@@ -226,6 +250,76 @@ Município,Arcos de Valdevez,"20,347","20,012","20,281","20,429","20,446"
 ```
 
 As aspas protegem as vírgulas internas, que representam separadores de milhares, não separadores decimais. Os dados agregados NUTS são preservados na zona raw, mas excluídos da zona curated para evitar misturar níveis geográficos.
+
+### 6.1. Download automático (`download.py`)
+
+A exportação manual foi inicialmente investigada através do separador Network do browser. O clique desencadeia um POST para `/db/municipios/ambiente+de+consulta/tabela`, com resposta HTTP 200 e MIME type `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`. A tentativa de reproduzir o formulário com requests e BeautifulSoup devolveu HTML, mesmo sem redirecionamentos. Não foi determinada a causa exata. Optou-se pelo Playwright para executar o JavaScript e gerir a sessão como um browser normal.
+
+```python
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
+
+URL = "https://www.pordata.pt/db/municipios/ambiente+de+consulta/tabela/5844763"
+ROOT_DIR = Path(__file__).resolve().parent.parent.parent
+OUTPUT_PATH = ROOT_DIR / "data" / "pordata" / "pordata_download.xlsx"
+
+with sync_playwright() as p:
+    browser = p.chromium.launch(headless=False)
+    page = browser.new_page(accept_downloads=True)
+    page.goto(URL, wait_until="domcontentloaded")
+
+    try:
+        page.get_by_role("button", name="Permitir todos", exact=True).click(timeout=15000)
+        print("Cookies accepted.")
+    except PlaywrightTimeoutError:
+        print("Cookie consent button not found.")
+
+    export_link = page.locator("a[href*='wt2$wtWorkspaceMode$wt3$wt143']")
+    with page.expect_download(timeout=120000) as download_info:
+        export_link.click()
+
+    download = download_info.value
+    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    download.save_as(str(OUTPUT_PATH))
+    print(f"Download completed: {OUTPUT_PATH}")
+    browser.close()
+```
+
+`goto` abre a tabela já filtrada; `get_by_role` identifica o botão de consentimento pelo nome acessível; `expect_download` aguarda o evento de download; `save_as` grava o ficheiro original. Os cookies são geridos pelo browser, sem valores de sessão fixos no código. O consentimento mostrado corresponde ao botão confirmado pelo utilizador. O timeout do botão não distingue ausência do aviso de uma falha de identificação; se o aviso continuar a bloquear a exportação, a etapa poderá falhar. Os seletores dependem do HTML da fonte. `headless=False` permite observar o browser; `headless=True` pode ser adotado depois de validado separadamente.
+
+### 6.2. Conversão para CSV (`convert.py`)
+
+O XLSX inclui cabeçalhos, agregados e metainformação que não constam do CSV anterior. A conversão seleciona a folha Quadro, normaliza os cabeçalhos e conserva os níveis NUTS e Município para manter a compatibilidade com a curadoria existente. O Excel original permanece no disco local.
+
+```python
+from pathlib import Path
+import pandas as pd
+
+ROOT_DIR = Path(__file__).resolve().parent.parent.parent
+DATA_DIR = ROOT_DIR / "data" / "pordata"
+INPUT_PATH = DATA_DIR / "pordata_download.xlsx"
+OUTPUT_PATH = DATA_DIR / "populacao_por_municipio_2021-2025.csv"
+
+df = pd.read_excel(INPUT_PATH, sheet_name="Quadro", header=12,
+                   usecols="A:G", nrows=311)
+df.columns = ["Âmbito Geográfico", "Zona", "2021", "2022", "2023", "2024", "2025"]
+df = df[df["Âmbito Geográfico"].isin(["NUTS I", "NUTS II", "NUTS III", "Município"])].copy()
+
+for year in ["2021", "2022", "2023", "2024", "2025"]:
+    df[year] = df[year].map(lambda value: f"{int(value):,}")
+
+if df.shape != (310, 7):
+    raise ValueError(f"Unexpected CSV dimensions: {df.shape}")
+
+df.to_csv(OUTPUT_PATH, index=False, encoding="utf-8-sig")
+print(f"Conversion completed: {OUTPUT_PATH}")
+print(df.shape)
+```
+
+`header=12` indica a linha 13, `usecols` delimita sete colunas e `nrows=311` limita a leitura. `isin` exclui níveis que não pertencem ao CSV pretendido. A formatação com vírgula preserva a representação esperada pelo `transform.py`. A validação de dimensões é uma proteção adicional proposta nesta documentação, não confirmada no script local. O CSV substitui o ficheiro anterior. O utilizador confirmou o funcionamento isolado dos scripts; a estrutura do Excel pode mudar, pelo que a posição do cabeçalho, o número de linhas e os seletores devem ser revistos caso a fonte seja alterada.
+
+A zona raw recebe o CSV já convertido, não uma cópia binária do XLSX original. Para preservar integralmente a proveniência no Data Lake, poderá futuramente guardar-se também o XLSX em raw.
 
 ## 7. Ingestão batch para raw
 
@@ -265,10 +359,10 @@ except Exception as e:
 A partir de `src`:
 
 ```powershell
-python .\ingest\pordata\ingest.py
+python .\ingest\pordata\batch.py
 ```
 
-A partir da própria pasta `src/ingest/pordata`, basta `python ingest.py`, ajustando o nome caso o script existente seja diferente.
+A partir da própria pasta `src/ingest/pordata`, basta `python batch.py`, ajustando o nome caso o script existente seja diferente.
 
 Destino confirmado:
 
@@ -458,7 +552,7 @@ s3.upload_fileobj(
 )
 ```
 
-Parquet é um formato de ficheiro colunar e tipado que permite compressão e leitura seletiva de colunas. Foi escolhido para os dados preparados, mantendo o CSV original em raw. `BytesIO` cria um fluxo binário em memória; `to_parquet` serializa o DataFrame através de PyArrow; Snappy é o algoritmo de compressão escolhido; `index=False` evita guardar o índice do Pandas como coluna. `seek(0)` reposiciona o cursor para o início antes do upload. `upload_fileobj` recebe o fluxo, ao contrário de `upload_file`, que recebe um caminho local.
+Parquet é um formato de ficheiro colunar e tipado que permite compressão e leitura seletiva de colunas. Foi escolhido para os dados preparados, mantendo o CSV convertido em raw. `BytesIO` cria um fluxo binário em memória; `to_parquet` serializa o DataFrame através de PyArrow; Snappy é o algoritmo de compressão escolhido; `index=False` evita guardar o índice do Pandas como coluna. `seek(0)` reposiciona o cursor para o início antes do upload. `upload_fileobj` recebe o fluxo, ao contrário de `upload_file`, que recebe um caminho local.
 
 Destino final:
 
@@ -563,7 +657,48 @@ s3.upload_fileobj(buffer, "curated", "pordata/populacao_por_municipio_2021-2025.
 print("PORDATA transformation completed successfully.")
 ```
 
-## 13. Execução e verificação de ponta a ponta
+## 13. Orquestração e verificação de ponta a ponta
+
+### 13.1. Orquestrador (`pipeline.py`)
+
+Executa as quatro etapas pela ordem definida, usando o mesmo interpretador Python do ambiente virtual. Uma falha com código de saída diferente de zero impede a execução das etapas seguintes.
+
+```python
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+BASE_DIR = Path(__file__).resolve().parent
+STEPS = ["download.py", "convert.py", "batch.py", "transform.py"]
+
+
+def run_pipeline():
+    start_time = time.perf_counter()
+    print("Starting PORDATA pipeline...")
+
+    for step in STEPS:
+        print(f"\nRunning: {step}")
+        try:
+            subprocess.run([sys.executable, "-u", str(BASE_DIR / step)],
+                           cwd=BASE_DIR, check=True)
+            print(f"Completed: {step}")
+        except subprocess.CalledProcessError:
+            print(f"Pipeline failed at: {step}")
+            sys.exit(1)
+
+    elapsed_time = time.perf_counter() - start_time
+    print("\nPipeline completed successfully.")
+    print(f"Total execution time: {elapsed_time:.2f} seconds")
+
+
+if __name__ == "__main__":
+    run_pipeline()
+```
+
+`subprocess.run` espera que cada processo termine; `sys.executable` reutiliza o Python ativo; `-u` evita buffering da saída; `cwd` fixa o diretório de trabalho; `check=True` transforma uma saída de erro em exceção; `perf_counter` mede a duração total. O orquestrador não inicia o SeaweedFS, não faz rollback, não agenda execuções e não implementa retries. Os scripts precisam de propagar os erros para que a interrupção funcione.
+
+### 13.2. Execução normal
 
 A partir de `src`, com o ambiente virtual ativo:
 
@@ -571,13 +706,31 @@ A partir de `src`, com o ambiente virtual ativo:
 docker compose up -d
 docker compose ps -a
 docker compose logs s3-init
-python .\ingest\pordata\ingest.py
-python .\ingest\pordata\transform.py
+python -u .\ingest\pordata\pipeline.py
+```
+
+Confirmar que o SeaweedFS está ativo, que o serviço auxiliar terminou e que os três buckets existem. O `s3-init` pode ocultar falhas de criação devido a `|| true`, pelo que a existência dos buckets deve ser confirmada. O Filer permite inspeção visual em http://localhost:8888/buckets/.
+
+### 13.3. Teste de reconstrução num ambiente limpo
+
+**Atenção:** `docker compose down -v` elimina permanentemente os volumes geridos pelo Compose, incluindo dados de outros datasets. Executar apenas num ambiente de teste autorizado, quando não for necessário preservar os dados.
+
+```powershell
+docker compose down -v
+docker compose up -d
+docker compose ps -a
+docker compose logs s3-init
+```
+
+Confirmar que raw, curated e analytics foram recriados e estão vazios. Depois:
+
+```powershell
+python -u .\ingest\pordata\pipeline.py
 curl.exe -i http://localhost:8333/raw
 curl.exe -i http://localhost:8333/curated
 ```
 
-`ps -a` inclui contentores terminados, permitindo verificar o serviço auxiliar. Os pedidos GET consultam os objetos de cada bucket. O Filer permite uma inspeção visual em http://localhost:8888/buckets/curated/.
+Critérios de aceitação: download sem intervenção, CSV com 310 linhas e sete colunas, objeto raw existente, Parquet com 1390 registos e quatro colunas, zero nulos, duplicados ou populações inválidas. O teste integrado após eliminação dos volumes ainda não foi confirmado pelo utilizador. O `down -v` não elimina os ficheiros locais em `src/data`; o download e a conversão devem terminar com sucesso e substituí-los antes de prosseguir.
 
 Para validar o Parquet diretamente com as dependências locais, pode executar-se este teste complementar (proposto, não executado nesta documentação):
 
@@ -602,7 +755,9 @@ print(df.head())
 |---|---|
 | Processamento | Pandas em memória; adequado ao pequeno volume da PORDATA. Não demonstra processamento distribuído. |
 | Idempotência | A mesma chave S3 é reutilizada; uma nova escrita bem-sucedida substitui o objeto anterior em vez de acrescentar linhas. Não existe histórico de lotes nem garantia de idempotência perante alterações nas entradas. |
-| Rastreabilidade | Raw conserva o CSV recebido, mas a chave fixa permite substituição. Futuramente, adicionar batch_id, instante de ingestão e versão/checksum das fontes. |
+| Aquisição | Playwright automatiza a exportação; dependência dos seletores e da estrutura do XLSX. |
+| Orquestração | Execução sequencial local, sem agendamento, retries ou rollback. |
+| Rastreabilidade | Raw conserva o CSV convertido, mas a chave fixa permite substituição. Futuramente, adicionar batch_id, instante de ingestão e versão/checksum das fontes. |
 | Particionamento | Um único ficheiro Parquet para 1390 observações. Particionar por concelho criaria ficheiros pequenos desnecessários; reconsiderar por ano se o volume justificar. |
 | Replicação | Um contentor e um volume local; não foi configurada nem demonstrada replicação entre nós. |
 | Consistência | Escrita e leitura subsequente foram testadas. Não foram avaliadas garantias distribuídas nem concorrência. |
@@ -621,6 +776,8 @@ O consumo total por residente é um indicador territorial, não uma medição do
 | Docker / SeaweedFS | Contentor iniciado, endpoint S3 respondeu HTTP 200 |
 | Buckets | raw, curated e analytics visíveis no Filer |
 | Persistência | Teste de recriação confirmado pelo utilizador |
+| Download e conversão | Funcionamento individual confirmado pelo utilizador |
+| Orquestração E2E após reset | Teste previsto; resultado ainda por confirmar |
 | Ingestão | CSV carregado na zona raw |
 | Extração | 310 × 7 |
 | Filtragem | 278 × 7 |
