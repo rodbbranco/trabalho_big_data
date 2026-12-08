@@ -28,7 +28,7 @@ configuradas, isto é aceitável na Parte I; a autenticação (`-s3.config`) fic
 
 ## 3. Desenho da ingestão
 
-Script: `src/ingest/open_meteo_ingest.py` (Python, `requests` + `boto3`).
+Script: `src/ingest/open_meteo/open_meteo_ingest.py` (Python, `requests` + `boto3`).
 
 | Prática | Como a aplicámos |
 |---|---|
@@ -104,7 +104,7 @@ permite confirmá-lo).
 ## 6. Execução
 
 ```bash
-caffeinate -i python src/ingest/open_meteo_ingest.py --destino s3 --pausa 20 --max-pedidos 1000 2>&1 | tee logs/ingestao_$(date +%Y%m%d_%H%M).log
+caffeinate -i python src/ingest/open_meteo/open_meteo_ingest.py --destino s3 --pausa 20 --max-pedidos 1000 2>&1 | tee logs/ingestao_$(date +%Y%m%d_%H%M).log
 ```
 
 - `caffeinate -i` impede o macOS de adormecer durante a execução.
@@ -124,8 +124,9 @@ caffeinate -i python src/ingest/open_meteo_ingest.py --destino s3 --pausa 20 --m
 | 22:54 | 7 | 0 | Nova tentativa: 429 diário logo no 1.º pedido, `0 novos, 958 já existiam`. Confirma que a quota é diária e que o script não insiste. |
 | 7 dez 00:00 | 8 | 426 | Quota renovada à meia-noite (UTC). 429 diário às 02:26, depois de Tabuaço (1819) de 2025. 426 × (365/14) × (9/10) ≈ **9 995 chamadas**: bate certo com o limite de 10 000/dia e com a fórmula do peso (o fator das variáveis conta 0,9, não arredonda para 1). Total: **1 385 / 1 390**. |
 | 7 dez 11:25 | 9–10 | 0 | 429 diário no 1.º pedido: a quota do dia já estava gasta. Faltam 5 pedidos para depois da meia-noite. |
+| 8 dez 12:46 | — | 5 | Últimos 5 pedidos (concelhos de 2025 a seguir a Tabuaço, até Vouzela 1824). **Progresso: 1 390 / 1 390.** |
 
-_Atualizar a tabela até ao fim da ingestão (1 390 / 1 390)._
+A ingestão ficou completa a 8 de dezembro. Para partilhar os dados sem repetir os pedidos, ver `04_partilha_snapshot.md`.
 
 ### O que estas ocorrências demonstram
 

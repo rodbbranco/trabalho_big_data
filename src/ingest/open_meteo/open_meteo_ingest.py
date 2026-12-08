@@ -12,8 +12,8 @@ Boas práticas aplicadas:
 - Validação à chegada: nº de dias, variáveis presentes, nulos.
 
 Uso (na raiz do projeto, com o .venv ativo):
-    python src/ingest/open_meteo_ingest.py --destino local --concelhos 1106 --anos 2024
-    python src/ingest/open_meteo_ingest.py --destino s3
+    python src/ingest/open_meteo/open_meteo_ingest.py --destino local --concelhos 1106 --anos 2024
+    python src/ingest/open_meteo/open_meteo_ingest.py --destino s3
 """
 import argparse
 import calendar
@@ -48,7 +48,7 @@ VARIAVEIS = [
 ]
 ANOS = [2021, 2022, 2023, 2024, 2025]
 
-RAIZ = Path(__file__).resolve().parents[2]  # .../trabalho_big_data
+RAIZ = Path(__file__).resolve().parents[3]  # src/ingest/open_meteo/ -> raiz trabalho_big_data
 CENTROIDES = RAIZ / "src/data/open_meteo/centroides/concelhos_centroides.csv"
 PASTA_LOCAL = RAIZ / "src/data/_lake"     # destino "local": imita os buckets (fica no .gitignore)
 BUCKET_RAW = "raw"

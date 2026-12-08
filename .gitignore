@@ -5,3 +5,4 @@ src/data/open_meteo/caop/*.gpkg
 __pycache__/
 src/data/_lake/
 logs/
+*.tar.gz
