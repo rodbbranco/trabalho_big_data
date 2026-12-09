@@ -6,5 +6,5 @@ __pycache__/
 src/data/_lake/
 logs/
 *.tar.gz
-*.csv
+*2025.csv
 *.xlsx
