@@ -7,7 +7,7 @@
 | Componente | Guia detalhado | Estado demonstrado no material fornecido |
 |---|---|---|
 | E-REDES RAW/CURATED | [`ingestao/e_redes.md`](ingestao/e_redes.md) e [`e_redes_iceberg_trino.md`](e_redes_iceberg_trino.md) | Ingestão e reconciliação verificadas |
-| PORDATA RAW/CURATED | [`ingestao/02_pordata.md`](ingestao/02_pordata.md) | Scripts e procedimentos detalhados; ver evidências disponíveis |
+| PORDATA RAW/CURATED | [`ingestao/02_pordata.md`](ingestao/pordata.md) | Scripts e procedimentos detalhados; ver evidências disponíveis |
 | Open-Meteo — centroides | [`ingestao/open_meteo/01_centroides.md`](ingestao/open_meteo/01_centroides.md) | CSV territorial no repositório |
 | Open-Meteo — API | [`ingestao/open_meteo/02_testes_api.md`](ingestao/open_meteo/02_testes_api.md) | Testes documentados |
 | Open-Meteo — RAW | [`ingestao/open_meteo/03_ingestao_open_meteo.md`](ingestao/open_meteo/03_ingestao_open_meteo.md) | Snapshot RAW com 1 390 pares JSON/meta disponível |
@@ -52,7 +52,7 @@ python -m playwright install chromium
 python src\ingest\pordata\pipeline.py
 ```
 
-O script `pipeline.py` chama, por esta ordem, `download.py`, `convert.py`, `batch.py` e `transform.py`. Ver [guia PORDATA](ingestao/02_pordata.md). O download pode mudar de comportamento se a página da PORDATA alterar os seletores ou o ficheiro publicado.
+O script `pipeline.py` chama, por esta ordem, `download.py`, `convert.py`, `batch.py` e `transform.py`. Ver [guia PORDATA](ingestao/pordata.md). O download pode mudar de comportamento se a página da PORDATA alterar os seletores ou o ficheiro publicado.
 
 ## 5. Open-Meteo
 

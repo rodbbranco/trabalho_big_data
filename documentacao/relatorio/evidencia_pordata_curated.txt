@@ -1,0 +1,88 @@
+Validação do Parquet PORDATA — 12/12/2026
+
+Objeto: s3://curated/pordata/populacao_por_municipio_2021-2025.parquet
+Método: leitura direta do ficheiro no SeaweedFS com PyArrow.
+Âmbito: validação do Parquet existente no SeaweedFS.
+
+Tabular:
+Linhas: 1390
+Colunas: concelho_cod, concelho_nome, ano, populacao
+Concelhos distintos por ano: 278 em cada ano de 2021 a 2025
+
+Verificadores:
+Duplicados na chave (concelho_cod, ano): 0
+Nulos: 0 em cada uma das quatro colunas
+Populações iguais ou inferiores a zero: 0
+
+Output do teste de validação (em "\tests\pordata\validate_pordata_curated.py"):
+
+´´´
+Validação do Parquet PORDATA
+Ficheiro: http://localhost:8333/curated/pordata/populacao_por_municipio_2021-2025.parquet
+Linhas: 1390
+Colunas: ['concelho_cod', 'concelho_nome', 'ano', 'populacao']
+Concelhos distintos por ano: {2021: 278, 2022: 278, 2023: 278, 2024: 278, 2025: 278}
+Duplicados (concelho_cod, ano): 0
+Nulos por coluna: {'concelho_cod': 0, 'concelho_nome': 0, 'ano': 0, 'populacao': 0}
+Populações iguais ou inferiores a zero: 0
+OK: todas as verificações passaram
+
+´´´
+
+Output do pipeline em execução (em "\src\ingest\pordata\pipeline.py"):
+
+´´´
+Starting PORDATA pipeline...
+
+Running: download.py
+Cookies accepted.
+Download completed: C:\Users\samaro\trabalho_big_data\src\data\pordata\pordata_download.xlsx
+Completed: download.py
+
+Running: convert.py
+Conversion completed: C:\Users\samaro\trabalho_big_data\src\data\pordata\populacao_por_municipio_2021-2025.csv
+(310, 7)
+Completed: convert.py
+
+Running: batch.py
+PORDATA ingestion completed successfully.
+Completed: batch.py
+
+Running: transform.py
+True
+  concelho_cod       concelho_nome  ...  area_km2                    fonte
+0         0101              Águeda  ...     335.3  DGT CAOP2025 Continente
+1         0102  Albergaria-a-Velha  ...     158.8  DGT CAOP2025 Continente
+2         0103              Anadia  ...     216.6  DGT CAOP2025 Continente
+3         0104              Arouca  ...     329.1  DGT CAOP2025 Continente
+4         0105              Aveiro  ...     197.6  DGT CAOP2025 Continente
+
+[5 rows x 7 columns]
+  concelho_cod      concelho_nome   ano  populacao
+0         1601  Arcos de Valdevez  2021      20347
+1         1602            Caminha  2021      16028
+2         1603            Melgaço  2021       7552
+3         1604             Monção  2021      17631
+4         1605   Paredes de Coura  2021       8627
+(1390, 4)
+concelho_cod       str
+concelho_nome      str
+ano              int64
+populacao        int64
+dtype: object
+Unmatched municipalities: 0
+
+################ CHECKS ############
+Total records: 1390
+Unique municipalities: 278
+Unique years: 5
+Null values: 0
+Duplicate records: 0
+Invalid population: 0
+All data quality checks passed.
+PORDATA transformation completed successfully.
+Completed: transform.py
+
+Pipeline completed successfully.
+Total execution time: 38.92 seconds
+´´´
