@@ -8,3 +8,4 @@ logs/
 *.tar.gz
 *2025.csv
 *.xlsx
+src/analytics/input/open_meteo/

@@ -12,10 +12,11 @@
 | Open-Meteo — API | [`ingestao/open_meteo/02_testes_api.md`](ingestao/open_meteo/02_testes_api.md) | Testes documentados |
 | Open-Meteo — RAW | [`ingestao/open_meteo/03_ingestao_open_meteo.md`](ingestao/open_meteo/03_ingestao_open_meteo.md) | Snapshot RAW com 1 390 pares JSON/meta disponível |
 | Open-Meteo — partilha | [`ingestao/open_meteo/04_partilha_snapshot.md`](ingestao/open_meteo/04_partilha_snapshot.md) | Procedimento de exportação/importação e SHA-256 |
-| Open-Meteo — CURATED | [`ingestao/open_meteo/05_curated.md`](ingestao/open_meteo/05_curated.md) | Script existe; confirmar output real e qualidade |
+| Open-Meteo — CURATED | [`ingestao/open_meteo/05_curated.md`](ingestao/open_meteo/05_curated.md) | 5 Parquet, 507 628 linhas, 0 problemas de qualidade (`relatorio/evidencia_open_meteo_curated.txt`, `evidencia_open_meteo_qualidade.json`) |
 | Spark → Iceberg → Trino | [`e_redes_iceberg_trino.md`](e_redes_iceberg_trino.md) | Tabela E-REDES e 11 testes Trino com sucesso |
-| Tabela integrada E-REDES + meteorologia + população | Não há script completo comprovado neste arquivo | **Não demonstrado** |
-| NoSQL/MongoDB | Não há serviços/scripts de escrita e leitura demonstrados neste arquivo | **Não demonstrado** |
+| Open-Meteo — Iceberg/Trino | [`ingestao/open_meteo/07_iceberg_trino.md`](ingestao/open_meteo/07_iceberg_trino.md) | `clima_diario` (507 628) e `clima_mensal` (16 680); 11 testes Trino (`relatorio/04_validacao_open_meteo_trino.txt`) |
+| Tabela integrada E-REDES + meteorologia + população | [`ingestao/open_meteo/07_iceberg_trino.md`](ingestao/open_meteo/07_iceberg_trino.md) (junção E-REDES × clima) | **Parcial**: junção E-REDES × Open-Meteo validada (16 680/16 680); falta a população |
+| NoSQL/MongoDB | [`ingestao/open_meteo/06_mongodb.md`](ingestao/open_meteo/06_mongodb.md) | 1 390 documentos; escrita, leitura, agregação, geoespacial e explain (`relatorio/evidencia_mongodb.txt`) |
 
 ## 2. Preparação comum
 
@@ -88,8 +89,31 @@ docker compose -p energia-analytics -f src\docker-compose-analytics.yml exec -T 
 echo Codigo de saida: %ERRORLEVEL%
 ```
 
+### 6.1. Open-Meteo no Iceberg
+
+Com a curated do Open-Meteo gravada (secção 5) e a stack analítica levantada, ver [`07_iceberg_trino.md`](ingestao/open_meteo/07_iceberg_trino.md):
+
+```cmd
+python src\analytics\download_open_meteo_parquet.py
+docker compose -p energia-analytics -f src\docker-compose-analytics.yml exec -T spark-iceberg spark-submit /opt/work/jobs/open_meteo_to_iceberg.py
+docker compose -p energia-analytics -f src\docker-compose-analytics.yml exec -T trino trino --file /dev/stdin --output-format ALIGNED < src\analytics\sql\validate_open_meteo.sql > documentacao\relatorio\04_validacao_open_meteo_trino.txt 2>&1
+```
+
+O job não sobrescreve tabelas existentes (apenas valida); `--recriar` no fim do `spark-submit` recria-as de propósito.
+
+## 6A. MongoDB (NoSQL)
+
+Ver [`06_mongodb.md`](ingestao/open_meteo/06_mongodb.md). Precisa dos JSON RAW do Open-Meteo no SeaweedFS.
+
+```cmd
+python -m pip install pymongo
+docker compose -p energia-nosql -f src\docker-compose-nosql.yml up -d
+python src\nosql\open_meteo_to_mongodb.py
+python src\nosql\mongodb_demo.py > documentacao\relatorio\evidencia_mongodb.txt
+```
+
 ## 7. Limitações e cuidados de entrega
 
-A primeira entrega exige uma demonstração de sistema NoSQL com escrita e leitura. **SeaweedFS não substitui automaticamente essa demonstração**, e a existência de JSON brutos não equivale a uma base MongoDB operacional. O arquivo aqui analisado não inclui implementação e validação comprovadas de MongoDB nem a junção final das três fontes numa tabela analítica. Não marcar esses pontos como concluídos sem código, logs e consultas verificáveis.
+O MongoDB e a curated/Iceberg do Open-Meteo foram demonstrados a 12/12/2026 (evidências em `documentacao/relatorio`). Continua por materializar a tabela integrada das três fontes com a população PORDATA; não a marcar como concluída sem código, logs e consultas verificáveis.
 
 As evidências devem ser guardadas em `documentacao/relatorio`, distinguindo capturas de ecrã autênticas de transcrições textuais convertidas em imagens.
