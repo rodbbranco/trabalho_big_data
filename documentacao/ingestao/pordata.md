@@ -3,7 +3,7 @@
 **Projeto Integrado de Big Data | 2026/2027**  
 **Tema:** Análise do Consumo de Energia Elétrica em Portugal: Relação com as Condições Meteorológicas e a População Residente  
 **Âmbito:** Portugal Continental, 2021–2025  
-**Estado:** download automático, conversão, ingestão e curadoria validados individualmente pelo utilizador; teste integrado após reinicialização do armazenamento por confirmar. Iceberg, Trino e NoSQL pendentes.
+**Estado:** pipeline executada de ponta a ponta em 38,92 segundos. O Parquet foi validado por leitura direta no SeaweedFS. Ver [evidência da execução e da validação](../relatorio/evidencia_pordata_curated.txt).
 
 ## 1. Objetivo e enquadramento
 
