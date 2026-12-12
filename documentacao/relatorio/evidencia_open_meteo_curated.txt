@@ -1,0 +1,6 @@
+2026-12-12 13:29:32,030 INFO 2021: 278 concelhos, 101470 linhas -> open_meteo/daily/ano=2021/open_meteo_daily_2021.parquet (947.7 KB)
+2026-12-12 13:29:33,990 INFO 2022: 278 concelhos, 101470 linhas -> open_meteo/daily/ano=2022/open_meteo_daily_2022.parquet (947.9 KB)
+2026-12-12 13:29:35,886 INFO 2023: 278 concelhos, 101470 linhas -> open_meteo/daily/ano=2023/open_meteo_daily_2023.parquet (953.6 KB)
+2026-12-12 13:29:37,822 INFO 2024: 278 concelhos, 101748 linhas -> open_meteo/daily/ano=2024/open_meteo_daily_2024.parquet (897.1 KB)
+2026-12-12 13:29:39,694 INFO 2025: 278 concelhos, 101470 linhas -> open_meteo/daily/ano=2025/open_meteo_daily_2025.parquet (961.6 KB)
+2026-12-12 13:29:39,698 INFO Fim: 5 anos gravados, 0 com erro. Relatório em curated/open_meteo/_qualidade/daily_relatorio.json
