@@ -1,0 +1,107 @@
+
+================================================================================
+1. Volume da coleção
+================================================================================
+Documentos (concelho x ano): 1390
+Concelhos distintos: 278
+Anos: [2021, 2022, 2023, 2024, 2025]
+Índices: ['_id_', 'concelho_ano', 'ano', 'localizacao_2dsphere']
+
+================================================================================
+2. Leitura por chave: Lisboa em 2024 (find_one por _id)
+================================================================================
+{'_id': '1106_2024',
+ 'ano': 2024,
+ 'carregado_em': datetime.datetime(2026, 12, 12, 13, 20, 27, 720000),
+ 'concelho': {'cod': '1106', 'nome': 'Lisboa'},
+ 'linhagem': {'fonte': 'Open-Meteo Historical Weather API',
+              'ingested_at_utc': '2026-12-06T12:50:49+00:00',
+              'lat_pedida': 38.7377,
+              'licenca': 'CC BY 4.0 (Open-Meteo.com)',
+              'lon_pedida': -9.1568,
+              'modelo': 'era5_seamless',
+              'run_id': '20261206T125048Z-4cd43f',
+              's3': 's3://raw/open_meteo/daily/ano=2024/concelho=1106.json',
+              'sha256': 'ea85bf0dc94029caa1b100f604327ffaced6f3a059bd76d241204f0cfb0ba552',
+              'url': 'https://archive-api.open-meteo.com/v1/archive?latitude=38.7377&longitude=-9.1568&start_date=2024-01-01&end_date=2024-12-31&daily=temperature_2m_mean%2Ctemperature_2m_max%2Ctemperature_2m_min%2Capparent_temperature_mean%2Crelative_humidity_2m_mean%2Cshortwave_radiation_sum%2Ccloud_cover_mean%2Cwind_speed_10m_max%2Cprecipitation_sum&models=era5_seamless&timezone=Europe%2FLisbon'},
+ 'localizacao': {'coordinates': [-9.199997, 38.699997], 'type': 'Point'},
+ 'resposta': {'daily_units': {'apparent_temperature_mean': '°C',
+                              'cloud_cover_mean': '%',
+                              'precipitation_sum': 'mm',
+                              'relative_humidity_2m_mean': '%',
+                              'shortwave_radiation_sum': 'MJ/m²',
+                              'temperature_2m_max': '°C',
+                              'temperature_2m_mean': '°C',
+                              'temperature_2m_min': '°C',
+                              'time': 'iso8601',
+                              'wind_speed_10m_max': 'km/h'},
+              'elevation': 70.0,
+              'generationtime_ms': 1.4536380767822266,
+              'latitude': 38.699997,
+              'longitude': -9.199997,
+              'timezone': 'Europe/Lisbon',
+              'timezone_abbreviation': 'GMT',
+              'utc_offset_seconds': 0}}
+
+================================================================================
+3. Leitura com projeção: primeiros 7 dias de temperatura média de Lisboa em 2024
+================================================================================
+  2024-01-01  11.3 °C
+  2024-01-02  16.0 °C
+  2024-01-03  15.5 °C
+  2024-01-04  14.1 °C
+  2024-01-05  11.5 °C
+  2024-01-06  11.4 °C
+  2024-01-07  9.9 °C
+
+================================================================================
+4. Escrita: inserir, atualizar e apagar um documento de anotação
+================================================================================
+insert_one -> _id: 6b1d4a48f499a1d530dabf6a
+update_one -> matched: 1 modified: 1
+{'ano': 2024,
+ 'autor': 'grupo',
+ 'concelho_cod': '1106',
+ 'criado_em': datetime.datetime(2026, 12, 12, 13, 21, 12, 348000),
+ 'nota': 'Verificado e validado',
+ 'revisoes': 1}
+delete_many -> apagados: 1
+
+================================================================================
+5. Atualização na coleção principal: marcar Lisboa 2024 como revista ($set)
+================================================================================
+matched: 1 modified: 1
+{'_id': '1106_2024', 'revisto': True, 'revisto_em': datetime.datetime(2026, 12, 12, 13, 21, 12, 360000)}
+
+================================================================================
+6. Agregação: 5 concelhos mais quentes em 2025 (média anual da temperatura média diária)
+================================================================================
+  Vila Real de Santo António     19.5 °C
+  Mértola                        19.3 °C
+  Faro                           19.01 °C
+  Castro Marim                   19.01 °C
+  Olhão                          18.92 °C
+
+================================================================================
+7. Agregação: dias com máxima > 35 °C por ano (todos os concelhos, top 5 em 2024)
+================================================================================
+  Alandroal                      45 dias
+  Moura                          45 dias
+  Mourão                         44 dias
+  Mértola                        42 dias
+  Vidigueira                     42 dias
+
+================================================================================
+8. Consulta geoespacial: concelhos cuja célula está a menos de 15 km de Lisboa (2024)
+================================================================================
+  Lisboa                         [-9.199997, 38.699997]
+  Amadora                        [-9.199997, 38.800003]
+  Odivelas                       [-9.199997, 38.800003]
+  Oeiras                         [-9.300003, 38.699997]
+  Moita                          [-9.0, 38.699997]
+
+================================================================================
+9. Plano de execução: a consulta por concelho + ano usa o índice?
+================================================================================
+  etapa=FETCH  indice=None
+  etapa=IXSCAN  indice=concelho_ano
