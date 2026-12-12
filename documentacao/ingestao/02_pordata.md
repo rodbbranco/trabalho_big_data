@@ -70,8 +70,7 @@ src/
 │       ├── batch.py              # Script de ingestão / raw
 │       └── transform.py           # Script de curadoria / curated (parquet)
 ├── lib/
-│   └── pordata/
-│       └── py-pordata.txt        # libraries para executar os scripts 
+│   └── py-pordata.txt           # dependências Python da PORDATA 
 └── docker-compose.yml
 ```
 
@@ -197,7 +196,7 @@ py -3.13 -m venv .venv
 Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope Process
 .\.venv\Scripts\Activate.ps1
 python --version
-python -m pip install -r .\lib\pordata\py-pordata.txt
+python -m pip install -r .\lib\py-pordata.txt
 python -m playwright install chromium
 ```
 
@@ -207,7 +206,7 @@ python -m playwright install chromium
 - `playwright install chromium` instala o browser necessário, separadamente das bibliotecas Python.
 - `pip check` verifica a compatibilidade das dependências instaladas.
 
-Dependências diretas da pipeline PORDATA (`src/lib/pordata/py-pordata.txt`), com as versões comunicadas pelo utilizador:
+Dependências diretas da pipeline PORDATA (`src/lib/py-pordata.txt`), com as versões comunicadas pelo utilizador:
 
 ```text
 boto3==1.44.19
@@ -711,26 +710,24 @@ python -u .\ingest\pordata\pipeline.py
 
 Confirmar que o SeaweedFS está ativo, que o serviço auxiliar terminou e que os três buckets existem. O `s3-init` pode ocultar falhas de criação devido a `|| true`, pelo que a existência dos buckets deve ser confirmada. O Filer permite inspeção visual em http://localhost:8888/buckets/.
 
-### 13.3. Teste de reconstrução num ambiente limpo
+### 13.3. Validação segura sem eliminar os volumes partilhados
 
-**Atenção:** `docker compose down -v` elimina permanentemente os volumes geridos pelo Compose, incluindo dados de outros datasets. Executar apenas num ambiente de teste autorizado, quando não for necessário preservar os dados.
+**Importante:** neste projeto há dados partilhados da E-REDES, Open-Meteo e PORDATA no SeaweedFS. **Não executar `docker compose down -v` no ambiente conjunto.** Esse comando apaga volumes e pode destruir os dados que outros elementos já carregaram.
+
+Sem eliminar armazenamento, validar a infraestrutura e repetir o pipeline apenas quando se pretende reescrever os objetos PORDATA:
 
 ```powershell
-docker compose down -v
-docker compose up -d
+# Executar a partir da pasta src
 docker compose ps -a
 docker compose logs s3-init
-```
-
-Confirmar que raw, curated e analytics foram recriados e estão vazios. Depois:
-
-```powershell
 python -u .\ingest\pordata\pipeline.py
 curl.exe -i http://localhost:8333/raw
 curl.exe -i http://localhost:8333/curated
 ```
 
-Critérios de aceitação: download sem intervenção, CSV com 310 linhas e sete colunas, objeto raw existente, Parquet com 1390 registos e quatro colunas, zero nulos, duplicados ou populações inválidas. O teste integrado após eliminação dos volumes ainda não foi confirmado pelo utilizador. O `down -v` não elimina os ficheiros locais em `src/data`; o download e a conversão devem terminar com sucesso e substituí-los antes de prosseguir.
+Se for indispensável ensaiar uma reconstrução inteiramente limpa, criar um **projeto Docker isolado com volumes próprios**, diferente da instância partilhada. Não executar nenhum comando de remoção sobre a instância `energy-seaweedfs` nem sobre o seu volume.
+
+Critérios de aceitação: download sem intervenção, CSV com 310 linhas e sete colunas, objeto raw existente, Parquet com 1390 registos e quatro colunas, zero nulos, duplicados ou populações inválidas. A reconstrução integral em ambiente isolado não está demonstrada pelos resultados atualmente arquivados. O download e a conversão devem terminar com sucesso antes da transformação.
 
 Para validar o Parquet diretamente com as dependências locais, pode executar-se este teste complementar (proposto, não executado nesta documentação):
 

@@ -366,7 +366,7 @@ docker compose -p energia-analytics -f src\docker-compose-analytics.yml exec -T 
 docker compose -p energia-analytics -f src\docker-compose-analytics.yml exec -T trino trino --execute "SHOW CREATE TABLE iceberg.e_redes.consumo_mensal_2021_2025"
 ```
 
-Nas execuções de 12/12/2026, `SHOW CATALOGS` incluiu `iceberg` e `SHOW TABLES` devolveu `consumo_mensal_2021_2025`. Foram ainda executados, com sucesso, os testes SQL no ficheiro `src/analytics/sql/validate_e_redes.sql` (secções **01 a 06**):
+Nas execuções de 12/12/2026, `SHOW CATALOGS` incluiu `iceberg` e `SHOW TABLES` devolveu `consumo_mensal_2021_2025`. Foram ainda executados, com sucesso, os **11 testes SQL** no ficheiro `src/analytics/sql/validate_e_redes.sql`:
 
 | Verificação SQL | Resultado observado |
 |---|---:|
@@ -410,20 +410,29 @@ O ficheiro SQL é para **Trino**, não para Microsoft SQL Server. Pode-se colar 
 type src\analytics\sql\validate_e_redes.sql | docker compose -p energia-analytics -f src\docker-compose-analytics.yml exec -T trino trino --file /dev/stdin
 ```
 
-**Nota de reprodutibilidade:** a invocação com `--file /dev/stdin` é uma conveniência proposta, **não foi validada nesta sessão**; se não for suportada no ambiente instalado, executar as consultas por `--execute`, como nos testes reais. As consultas **07–11 são testes complementares ainda não executados**, incluídos para uma validação futura mais aprofundada.
+**Execução confirmada em 12/12/2026:** os 11 testes SQL foram executados pelo CMD com código de saída `0`, utilizando o ficheiro existente em `src/analytics/sql/validate_e_redes.sql`:
+
+```cmd
+docker compose -p energia-analytics -f src\docker-compose-analytics.yml exec -T trino trino --file /dev/stdin --output-format ALIGNED < src\analytics\sql\validate_e_redes.sql > documentacao\relatorio\03_validacao_trino_sql.txt 2>&1
+echo Codigo de saida: %ERRORLEVEL%
+type documentacao\relatorio\03_validacao_trino_sql.txt
+```
+
+**Resultados adicionais (testes 07–11):** todos os 60 meses apresentam 278 concelhos, sem falhas de cobertura; nenhuma inconsistência entre código e designação territorial; zero designações em branco; consulta Top 10 devolveu 10 linhas; tabela de snapshots Iceberg devolveu um commit `append` com `16 680` registos, `5` ficheiros Parquet e `5` partições. Snapshot: `6085330178261395655` (2026-12-12 11:39:49 UTC). O ficheiro TXT referido acima guarda os resultados completos dos 11 testes.
 
 ## 12. Gestão de evidências e interpretação
 
-| ID | Ficheiro | Natureza | Demonstração |
-|---|---|---|---|
-| 01 | `evidencias/e_redes/01_reconciliacao_raw_curated_original.png` | Captura do terminal | Reconciliação RAW/CURATED, sem desvio |
-| 02 | `evidencias/e_redes/02_iceberg_log_formatado.png` | **Transcrição visual**, não screenshot | Escrita Spark, snapshot e validação Iceberg |
-| 02-A | `evidencias/e_redes/02_spark_log_integral.txt` | Log integral | Auditoria técnica do job Spark |
-| 03 | `evidencias/e_redes/03_trino_testes_sql_transcricao.png` | **Transcrição visual**, não screenshot | Qualidade SQL, cobertura temporal e totais |
-| 04 | `evidencias/e_redes/04_iceberg_show_create_table_transcricao.png` | **Transcrição visual**, não screenshot | Esquema e propriedades da tabela |
-| 05 | `evidencias/e_redes/05_trino_output_integral_transcrito.txt` | Transcrição textual dos comandos SQL | Outputs completos enviados, incluindo evolução anual |
+No estado do repositório partilhado em 12/12/2026, as evidências localizam-se em `documentacao/relatorio/`:
 
-Ao inserir as figuras em relatórios, escrever expressamente **“transcrição formatada dos resultados fornecidos”** nas imagens criadas a partir de texto. Não apresentar uma transcrição como se fosse uma captura direta de ecrã.
+| Ficheiro | Natureza | Demonstração |
+|---|---|---|
+| `03_validacao_trino_sql.txt` | Saída original do Trino, em texto | Os 11 testes SQL completos (código de saída confirmado `0`) |
+| `logs/evidencia_02_iceberg_e_redes_log_integral.txt` | Log original do Spark | Criação da tabela e commit Iceberg |
+| `imagens/evidencia_02_iceberg_e_redes.png` | **Transcrição visual**, não screenshot original | Síntese da validação Spark/Iceberg |
+| `imagens/image(20261212-112159).png` | Captura existente no arquivo | Evidência do ambiente e execução documentada |
+| `imagens/image(20261212-105205).png` | Captura existente no arquivo | Evidência de etapas anteriores |
+
+As restantes capturas encontram-se em `documentacao/relatorio/imagens/` e devem ser legendadas individualmente no relatório. Não classificar uma imagem formatada a partir de texto como captura direta do terminal. **Não repetir o job de criação da tabela Iceberg apenas para obter mais evidências:** pode tentar criar uma tabela já existente; confirmar primeiro o estado atual.
 
 ## 13. Relação com o trabalho global do grupo
 
@@ -452,7 +461,7 @@ Ao inserir as figuras em relatórios, escrever expressamente **“transcrição 
 - [x] Catálogo Iceberg REST saudável e partilhado por Spark/Trino.
 - [x] Tabela Iceberg realmente criada com 16 680 registos.
 - [x] Trino reconhece e consulta a tabela.
-- [x] SQL de duplicados/nulos/períodos/tempos/totais sem anomalias detetadas.
+- [x] Todos os 11 testes SQL executados em 12/12/2026, com código de saída 0 e registos guardados.
 - [x] Propriedades da tabela Iceberg verificadas.
 - [x] Logs de evidência e guia de reprodução preparados.
 - [ ] Integração e testes Open-Meteo/PORDATA (grupo).
