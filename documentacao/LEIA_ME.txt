@@ -1,0 +1,12 @@
+CORREÇÕES DOCUMENTAÇÃO BIG DATA — 12/12/2026
+
+Copiar APENAS os ficheiros da pasta documentacao/ para dentro da pasta documentacao/ do repositório Trabalho_BD.
+Substituições:
+- documentacao/e_redes_iceberg_trino.md (estado atualizado 11 testes SQL)
+- documentacao/ingestao/02_pordata.md (corrige dependências e retira exemplo destrutivo dos volumes)
+Novos ficheiros:
+- documentacao/ingestao/open_meteo/05_curated.md (transformação RAW→CURATED)
+- documentacao/GUIA_DE_REPRODUCAO.md (índice geral e comandos seguros)
+
+Origem da auditoria: Trabalho_BD_20261212_1220.7z, testes SQL fornecidos nesta conversa.
+Estas correções NÃO alteram scripts executáveis nem Docker Compose. O utilizador deve rever a documentação antes de commit/push.

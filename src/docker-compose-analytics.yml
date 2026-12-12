@@ -1,0 +1,57 @@
+# Complemento independente do docker-compose.yml original. Reutiliza a rede do SeaweedFS.
+# CMD: set SEAWEEDFS_NETWORK=bigdata-teste-20261210-224510_default
+# CMD: docker compose -p energia-analytics -f src\docker-compose-analytics.yml up -d
+services:
+  iceberg-rest:
+    image: apache/iceberg-rest-fixture:1.10.1
+    environment:
+      AWS_ACCESS_KEY_ID: any
+      AWS_SECRET_ACCESS_KEY: any
+      AWS_REGION: us-east-1
+      CATALOG_WAREHOUSE: s3://analytics/warehouse
+      CATALOG_IO__IMPL: org.apache.iceberg.aws.s3.S3FileIO
+      CATALOG_S3_ENDPOINT: http://seaweedfs:8333
+      CATALOG_S3_PATH__STYLE__ACCESS: "true"
+      CATALOG_URI: "jdbc:sqlite:/catalog/iceberg_rest.db?journal_mode=WAL"
+    user: "0:0" # apenas ambiente académico; garante escrita na volume do catálogo SQLite
+    volumes:
+      - iceberg_catalog:/catalog
+    ports:
+      - "127.0.0.1:18181:8181"
+    networks: [seaweed_network]
+    restart: unless-stopped
+
+  spark-iceberg:
+    image: tabulario/spark-iceberg:3.5.5_1.8.1
+    # Executar apenas jobs locais. Evita levantar servidores extra da imagem de notebooks.
+    entrypoint: ["/bin/bash", "-lc"]
+    command: ["sleep infinity"]
+    environment:
+      AWS_ACCESS_KEY_ID: any
+      AWS_SECRET_ACCESS_KEY: any
+      AWS_REGION: us-east-1
+    volumes:
+      - ./analytics/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
+      - ./analytics/jobs:/opt/work/jobs:ro
+      - ./analytics/input:/opt/work/input:ro
+    networks: [seaweed_network]
+    restart: unless-stopped
+    depends_on: [iceberg-rest]
+
+  trino:
+    image: trinodb/trino:484
+    volumes:
+      - ./analytics/trino/iceberg.properties:/etc/trino/catalog/iceberg.properties:ro
+    ports:
+      - "127.0.0.1:8085:8080"
+    networks: [seaweed_network]
+    restart: unless-stopped
+    depends_on: [iceberg-rest]
+
+networks:
+  seaweed_network:
+    external: true
+    name: ${SEAWEEDFS_NETWORK:?Definir SEAWEEDFS_NETWORK no CMD antes de executar}
+
+volumes:
+  iceberg_catalog:
