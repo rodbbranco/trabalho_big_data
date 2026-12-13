@@ -25,7 +25,7 @@
 
 - MongoDB 8.0 iniciado com estado `healthy`, volume `energia-nosql_mongodb_data`.
 - Importador RAW Open-Meteo: `1390 inseridos, 0 substituídos`, total 1 390 documentos.
-- Teste `mongodb_demo.py`: **código de saída 0**, ficheiro real guardado pelo grupo em `documentacao/relatorio/evidencia_mongodb.txt`.
+- Teste `mongodb_demo.py`: **código de saída 0**, ficheiro real guardado pelo grupo em [docs/evidencias/evidencia_mongodb.txt](../../docs/evidencias/evidencia_mongodb.txt).
 - Saída relevante do teste: `Documentos (concelho x ano): 1390`; `Concelhos distintos: 278`; `Anos: [2021, 2022, 2023, 2024, 2025]`; `insert_one` com `_id`; `update_one -> matched: 1 modified: 1`; `delete_many -> apagados: 1`; `etapa=IXSCAN indice=concelho_ano`.
 
 ## Por concluir

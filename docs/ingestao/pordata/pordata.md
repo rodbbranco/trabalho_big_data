@@ -48,11 +48,10 @@ flowchart TD
 
 ## 3. Estrutura do projeto
 
-A organização existente do grupo é preservada. O código da PORDATA encontra-se em `../../../src/ingest/pordata`.
+Executar os comandos PowerShell na raiz do repositório. O código da PORDATA encontra-se em [`src/ingest/pordata`](../../../src/ingest/pordata).
 
 ```text
 src/
-├── .venv/                         # Ambiente local, não distribuir
 ├── data/
 │   ├── e-redes/
 │   ├── open_meteo/
@@ -69,6 +68,7 @@ src/
 │       ├── convert.py              # Conversão e preparação estrutural do XLSX para CSV
 │       ├── batch.py              # Script de ingestão / raw
 │       └── transform.py           # Script de curadoria / curated (parquet)
+├── tests/pordata/validate_pordata_curated.py
 ├── lib/
 │   └── py-pordata.txt           # dependências Python da PORDATA 
 └── docker-compose.yml
@@ -145,11 +145,11 @@ As credenciais `any` são valores de desenvolvimento usados pelo cliente, não u
 ### 4.3. Arranque e testes
 
 ```powershell
-docker compose config
-docker compose up -d
-docker compose ps
-docker compose logs --tail=50 seaweedfs
-docker compose logs s3-init
+docker compose -f .\src\docker-compose.yml config
+docker compose -f .\src\docker-compose.yml up -d
+docker compose -f .\src\docker-compose.yml ps
+docker compose -f .\src\docker-compose.yml logs --tail=50 seaweedfs
+docker compose -f .\src\docker-compose.yml logs s3-init
 ```
 
 | Comando | Finalidade |
@@ -169,9 +169,9 @@ curl.exe http://localhost:8333/raw/test.txt
 O primeiro pedido lista os objetos e apresenta os cabeçalhos HTTP; o segundo devolve o conteúdo do objeto. O teste de persistência foi confirmado pelo utilizador:
 
 ```powershell
-docker compose down
+docker compose -f .\src\docker-compose.yml down
 docker volume ls
-docker compose up -d
+docker compose -f .\src\docker-compose.yml up -d
 curl.exe http://localhost:8333/raw/test.txt
 ```
 
@@ -189,14 +189,14 @@ Os buckets são contentores lógicos; os segmentos separados por `/` nas chaves 
 
 ## 5. Ambiente Python e dependências
 
-A primeira instalação de Python utilizada não disponibilizava `venv`. Foi adotado Python 3.13.17 e criado um ambiente virtual dentro de `src`.
+A primeira instalação de Python utilizada não disponibilizava `venv`. Os comandos seguintes usam Python 3.13.17 e criam o ambiente virtual na raiz do repositório.
 
 ```powershell
 py -3.13 -m venv .venv
 Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope Process
 .\.venv\Scripts\Activate.ps1
 python --version
-python -m pip install -r .\lib\py-pordata.txt
+python -m pip install -r .\src\lib\py-pordata.txt
 python -m playwright install chromium
 ```
 
@@ -206,7 +206,7 @@ python -m playwright install chromium
 - `playwright install chromium` instala o browser necessário, separadamente das bibliotecas Python.
 - `pip check` verifica a compatibilidade das dependências instaladas.
 
-Dependências diretas da pipeline PORDATA (`../../../src/lib/py-pordata.txt`), com as versões comunicadas pelo utilizador:
+Dependências diretas da pipeline PORDATA ([`src/lib/py-pordata.txt`](../../../src/lib/py-pordata.txt)), com as versões comunicadas pelo utilizador:
 
 ```text
 boto3==1.44.19
@@ -322,7 +322,7 @@ A zona raw recebe o CSV já convertido, não uma cópia binária do XLSX origina
 
 ## 7. Ingestão batch para raw
 
-O script seguinte reproduz a ingestão realizada. Assume que se encontra em `../../../src/ingest/pordata` e que o CSV local tem o nome final confirmado.
+O script seguinte reproduz a ingestão realizada. Assume que se encontra em [`src/ingest/pordata`](../../../src/ingest/pordata) e que o CSV local tem o nome final confirmado.
 
 ```python
 from pathlib import Path
@@ -355,13 +355,13 @@ except Exception as e:
 
 `except` captura a exceção, apresenta a mensagem e `raise` relança-a, permitindo que a execução termine com erro. Foi também testada a provocação de uma exceção deliberada durante o desenvolvimento; essa instrução não deve permanecer no código final.
 
-A partir de `src`:
+A partir da raiz do repositório:
 
 ```powershell
-python .\ingest\pordata\batch.py
+python .\src\ingest\pordata\batch.py
 ```
 
-A partir da própria pasta `../../../src/ingest/pordata`, basta `python batch.py`, ajustando o nome caso o script existente seja diferente.
+A partir da própria pasta [`src/ingest/pordata`](../../../src/ingest/pordata), basta `python batch.py`, ajustando o nome caso o script existente seja diferente.
 
 Destino confirmado:
 
@@ -443,7 +443,7 @@ A granularidade passa de uma linha por município para uma linha por município 
 
 O Open-Meteo recebe coordenadas geográficas. Para que os dados meteorológicos sejam relacionáveis com a PORDATA e a E-REDES, utiliza-se o código de concelho como identificador comum.
 
-A referência local `data/open_meteo/centroides/concelhos_centroides.csv` apresenta as colunas:
+A referência local `src/data/open_meteo/centroides/concelhos_centroides.csv` apresenta as colunas:
 
 | Campo | Descrição |
 |---|---|
@@ -699,13 +699,13 @@ if __name__ == "__main__":
 
 ### 13.2. Execução normal
 
-A partir de `src`, com o ambiente virtual ativo:
+A partir da raiz do repositório, com o ambiente virtual ativo:
 
 ```powershell
-docker compose up -d
-docker compose ps -a
-docker compose logs s3-init
-python -u .\ingest\pordata\pipeline.py
+docker compose -f .\src\docker-compose.yml up -d
+docker compose -f .\src\docker-compose.yml ps -a
+docker compose -f .\src\docker-compose.yml logs s3-init
+python -u .\src\ingest\pordata\pipeline.py
 ```
 
 Confirmar que o SeaweedFS está ativo, que o serviço auxiliar terminou e que os três buckets existem. O `s3-init` pode ocultar falhas de criação devido a `|| true`, pelo que a existência dos buckets deve ser confirmada. O Filer permite inspeção visual em http://localhost:8888/buckets/.
@@ -717,10 +717,10 @@ Confirmar que o SeaweedFS está ativo, que o serviço auxiliar terminou e que os
 Sem eliminar armazenamento, validar a infraestrutura e repetir o pipeline apenas quando se pretende reescrever os objetos PORDATA:
 
 ```powershell
-# Executar a partir da pasta src
-docker compose ps -a
-docker compose logs s3-init
-python -u .\ingest\pordata\pipeline.py
+# Executar a partir da raiz do repositório
+docker compose -f .\src\docker-compose.yml ps -a
+docker compose -f .\src\docker-compose.yml logs s3-init
+python -u .\src\ingest\pordata\pipeline.py
 curl.exe -i http://localhost:8333/raw
 curl.exe -i http://localhost:8333/curated
 ```
@@ -729,7 +729,9 @@ Se for indispensável ensaiar uma reconstrução inteiramente limpa, criar um **
 
 Critérios de aceitação: download sem intervenção, CSV com 310 linhas e sete colunas, objeto raw existente, Parquet com 1390 registos e quatro colunas, zero nulos, duplicados ou populações inválidas. A reconstrução integral em ambiente isolado não está demonstrada pelos resultados atualmente arquivados. O download e a conversão devem terminar com sucesso antes da transformação.
 
-Para validar o Parquet diretamente com as dependências locais, pode executar-se este teste complementar (proposto, não executado nesta documentação):
+O [teste de qualidade](../../../src/tests/pordata/validate_pordata_curated.py) valida o Parquet no SeaweedFS. Executar `python src/tests/pordata/validate_pordata_curated.py`. Consultar também os [resultados do Trino](../../evidencias/evidencia_pordata_trino.txt).
+
+Teste complementar proposto para execução local:
 
 ```python
 from io import BytesIO

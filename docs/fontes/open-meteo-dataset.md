@@ -12,7 +12,7 @@
 | Dados de base | Reanálises ERA5 e ERA5-Land (Copernicus / ECMWF) |
 | Modelo usado | `era5_seamless` (ERA5-Land ~10 km onde existe, ERA5 ~25 km nas restantes variáveis) |
 | Granularidade temporal | Diária (dia civil em `Europe/Lisbon`) |
-| Granularidade espacial | Um ponto por concelho (centroide da CAOP 2025), ver `ingestao/open_meteo/01_centroides.md` |
+| Granularidade espacial | Um ponto por concelho (centroide da CAOP 2025), ver [ingestao/open_meteo/01_centroides.md](../ingestao/open_meteo/01_centroides.md) |
 | Âmbito geográfico | Portugal Continental, 278 concelhos |
 | Período | 2021-01-01 a 2025-12-31 |
 | Acesso | API REST pública, sem chave |
@@ -61,7 +61,7 @@ Cada ficheiro é a resposta da API **tal como foi recebida** para 1 concelho × 
 | `daily.time` | Lista de datas | Um elemento por dia |
 | `daily.<variável>` | Lista de números | Um valor por dia, alinhado com `daily.time` |
 
-Ao lado de cada JSON gravamos um `.meta.json` com a linhagem (ver `ingestao/open_meteo/03_ingestao_open_meteo.md`).
+Ao lado de cada JSON gravamos um `.meta.json` com a linhagem (ver [ingestao/open_meteo/03_ingestao_open_meteo.md](../ingestao/open_meteo/03_ingestao_open_meteo.md)).
 
 ## 4. Formato e organização no Object Storage
 

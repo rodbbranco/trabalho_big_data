@@ -49,18 +49,21 @@ O valor mensal é a soma dos valores diários.
 ## Como reproduzir (macOS; no Windows, trocar `/` por `\` e `export` por `set`)
 
 Pré-requisitos: SeaweedFS com a zona curated do Open-Meteo, ou seja, depois de correr
-`open_meteo_raw_to_curated.py --modo s3`, e a stack analítica levantada com `SEAWEEDFS_NETWORK` definida.
+`python src/transform/open_meteo_raw_to_curated.py --modo s3`, e a stack analítica levantada com `SEAWEEDFS_NETWORK` definida.
 
 ```bash
+mkdir -p logs/validacao
 python src/analytics/download_open_meteo_parquet.py
 docker compose -p energia-analytics -f src/docker-compose-analytics.yml exec -T spark-iceberg \
     spark-submit /opt/work/jobs/open_meteo_to_iceberg.py
 docker compose -p energia-analytics -f src/docker-compose-analytics.yml exec -T trino \
     trino --file /dev/stdin --output-format ALIGNED < src/analytics/sql/validate_open_meteo.sql \
-    | tee documentacao/relatorio/04_validacao_open_meteo_trino.txt
+    | tee logs/validacao/open_meteo.txt
 ```
 
 ## Resultados (teste de 12 dez 2026)
+
+Comparar a saída local com a [validação de referência](../../evidencias/evidencia_open_meteo_trino.txt).
 
 - [02] 507 628 linhas, 278 municípios, de 2021-01-01 a 2025-12-31, 1826 dias distintos.
 - [03] 0 duplicados, 0 nulos, 0 incoerências entre mínima, média e máxima.

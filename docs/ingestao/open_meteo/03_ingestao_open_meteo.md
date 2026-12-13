@@ -104,6 +104,7 @@ permite confirmá-lo).
 ## 6. Execução
 
 ```bash
+mkdir -p logs
 caffeinate -i python src/ingest/open_meteo/open_meteo_ingest.py --destino s3 --pausa 20 --max-pedidos 1000 2>&1 | tee logs/ingestao_$(date +%Y%m%d_%H%M).log
 ```
 
@@ -152,5 +153,5 @@ A ingestão ficou completa a 8 de dezembro. Para partilhar os dados sem repetir 
 ## 8. Evidências
 
 - Commit `dfb6cc6`: script de ingestão.
-- Logs das execuções em `logs/` (copiar os relevantes para `documentacao/ingestao/open_meteo/evidencias/`).
+- Logs das execuções em `logs/` (copiar os relevantes para [docs/evidencias](../../evidencias)).
 - _Print da interface do filer: http://localhost:8888/buckets/raw/open_meteo/daily/_

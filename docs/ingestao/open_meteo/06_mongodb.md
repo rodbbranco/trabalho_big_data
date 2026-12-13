@@ -74,7 +74,7 @@ s3://raw/open_meteo/daily/ano=AAAA/concelho=CCCC.json (+ .meta.json)
 MongoDB energia.open_meteo_raw (1390 documentos)
         │  mongodb_demo.py: leituras, escritas, agregações, geoespacial, explain
         ▼
-documentacao/relatorio/evidencia_mongodb.txt
+docs/evidencias/evidencia_mongodb.txt
 ```
 
 ## Como reproduzir
@@ -85,12 +85,12 @@ e o `.venv` da raiz ativo. Todos os comandos correm na raiz do projeto.
 1. Instalar o cliente Python do MongoDB: `pip install pymongo`
 2. Levantar o MongoDB: `docker compose -p energia-nosql -f src/docker-compose-nosql.yml up -d`
 3. Carregar os documentos: `python src/nosql/open_meteo_to_mongodb.py`
-4. Correr a demonstração e guardar a evidência:
-   `python src/nosql/mongodb_demo.py | tee documentacao/relatorio/evidencia_mongodb.txt`
+4. Criar a pasta com `mkdir -p logs/validacao` e guardar a saída local para comparar com a [execução de referência](../../evidencias/evidencia_mongodb.txt).
+   `python src/nosql/mongodb_demo.py | tee logs/validacao/mongodb.txt`
 5. Parar sem apagar dados: `docker compose -p energia-nosql -f src/docker-compose-nosql.yml stop`
    (não usar `down -v`, que apaga o volume `mongodb_data`).
 
-No Windows (CMD), trocar `/` por `\` nos caminhos e, no passo 4, usar `> documentacao\relatorio\evidencia_mongodb.txt`.
+No Windows (CMD), trocar `/` por `\` nos caminhos e, no passo 4, executar `if not exist logs\validacao mkdir logs\validacao` e depois `python src\nosql\mongodb_demo.py > logs\validacao\mongodb.txt 2>&1`.
 
 Resultado esperado: a carga indica `1390 inseridos, 0 substituídos`; uma segunda execução indica
 `0 inseridos, 1390 substituídos` e a coleção continua com 1390 documentos (idempotência).

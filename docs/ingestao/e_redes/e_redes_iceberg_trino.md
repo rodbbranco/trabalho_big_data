@@ -38,12 +38,12 @@ SeaweedFS | bucket analytics -------------------|
    (ficheiros de dados Parquet + metadados Iceberg + snapshots)
 ```
 
-A cópia do Parquet CURATED para a pasta local `../../../src/analytics/input` serve apenas para leitura do Spark; **não é uma quarta zona nem uma nova fonte de verdade**.
+A cópia do Parquet CURATED para a pasta local [`src/analytics/input`](../../../src/analytics/input) serve apenas para leitura do Spark; **não é uma quarta zona nem uma nova fonte de verdade**.
 
 ## 2. Organização do repositório
 
 ```text
-Trabalho_BD/
+trabalho_big_data/
 ├── src/
 │   ├── docker-compose.yml                     # SeaweedFS + inicialização de buckets
 │   ├── docker-compose-analytics.yml           # Iceberg REST + Spark + Trino
@@ -52,18 +52,21 @@ Trabalho_BD/
 │   │   └── curated.py                          # CSV -> Parquet CURATED S3
 │   ├── data/open_meteo/centroides/
 │   │   └── concelhos_centroides.csv           # 278 codigos de referência
+│   ├── tests/e_redes/                       # Testes de reconciliação
 │   └── analytics/
-│       ├── download_e_redes_parquet.py         # Leitura S3 CURATED -> ficheiro temporario
-│       ├── input/.gitignore                   # Nao versionar dados temporarios
-│       ├── jobs/e_redes_to_iceberg.py          # Spark -> Iceberg + verificacao
-│       ├── spark-defaults.conf                # Catalogo REST e S3FileIO
-│       ├── trino/iceberg.properties           # Conector Iceberg REST + SeaweedFS
-│       └── sql/validate_e_redes.sql            # Consultas de verificacao
-├── tests/e_redes/                           # Testes de reconciliacao
-├── evidencias/e_redes/                     # Logs, capturas e transcricoes
-└── documentacao/
-    ├── ingestao/e_redes.md                 # Ingestao E-REDES
-    └── e_redes_iceberg_trino.md            # Este manual completo
+│       ├── download_e_redes_parquet.py
+│       ├── input/                           # Criada na transferência do Parquet
+│       ├── jobs/e_redes_to_iceberg.py
+│       ├── spark-defaults.conf
+│       ├── trino/iceberg.properties
+│       └── sql/validate_e_redes.sql
+└── docs/
+    ├── evidencias/
+    │   ├── evidencia_e_redes_trino.txt
+    │   └── imagens/
+    └── ingestao/e_redes/
+        ├── e_redes.md
+        └── e_redes_iceberg_trino.md
 ```
 
 **Atenção à integração:** o `docker-compose.yml` original do grupo é preservado. Os três serviços analíticos residem num **segundo** ficheiro Compose. Evita conflitos com o nome fixo do container `energy-seaweedfs`.
@@ -73,10 +76,10 @@ Trabalho_BD/
 - Windows com Docker Desktop ativo (motor Linux/WSL2) e acesso ao CMD.
 - Python com `boto3` e `pyarrow` para os scripts RAW/CURATED e a transferência S3.
 - Repositório do grupo clonado; na execução documentada, a branch era `20261211_e-redes`.
-- Recurso `../../../src/data/open_meteo/centroides/concelhos_centroides.csv` disponível para validar os 278 códigos territoriais.
+- Recurso [`src/data/open_meteo/centroides/concelhos_centroides.csv`](../../../src/data/open_meteo/centroides/concelhos_centroides.csv) disponível para validar os 278 códigos territoriais.
 - Portas locais 8333 (S3), 18181 (catálogo REST) e 8085 (Trino) livres; caso contrário, adaptar o Compose.
 
-No **CMD**, a partir da raiz `Trabalho_BD`, se ainda não existir um ambiente Python:
+No **CMD**, a partir da raiz do repositório, se ainda não existir um ambiente Python:
 
 ```cmd
 py -m venv .venv
@@ -127,7 +130,7 @@ Nessa instalação nova, o nome provável da rede é `energia-base_default`, **m
 
 As credenciais `any`/`any` e a região `us-east-1` são **apenas de laboratório**. Não representam autenticação de produção.
 
-## 4. Ingestão RAW: `../../../src/ingest/e_redes/raw.py`
+## 4. Ingestão RAW: [`src/ingest/e_redes/raw.py`](../../../src/ingest/e_redes/raw.py)
 
 O script utiliza o dataset público da E-REDES `3-consumos-faturados-por-municipio-ultimos-10-anos` na API Opendatasoft, pedindo uma exportação CSV filtrada por:
 
@@ -156,7 +159,7 @@ python src\ingest\e_redes\raw.py --ficheiro "C:\caminho\consumos.csv" --so-valid
 
 Na execução armazenada, o RAW continha **268 899 registos** (CSV de **27 309 981 bytes**). A repetição da ingestão pode atualizar o objeto no caminho original; efetuar apenas quando necessário.
 
-## 5. Preparação CURATED: `../../../src/ingest/e_redes/curated.py`
+## 5. Preparação CURATED: [`src/ingest/e_redes/curated.py`](../../../src/ingest/e_redes/curated.py)
 
 O script lê o CSV RAW **diretamente do SeaweedFS**, sem voltar a descarregar a API, e produz dois ficheiros Parquet:
 
@@ -204,15 +207,15 @@ Os 305 valores negativos individuais não foram apagados na contabilização RAW
 Os testes do repositório foram executados com sucesso no ambiente validado:
 
 ```cmd
-python tests\e_redes\validate_raw_curated_e_redes.py
-python tests\e_redes\validate_curated_e_redes.py
+python src\tests\e_redes\validate_raw_curated_e_redes.py
+python src\tests\e_redes\validate_curated_e_redes.py
 ```
 
-Estes ficheiros de testes devem existir no checkout atual da branch. Caso algum ainda não tenha sido integrado, consultar a pasta `../../../src/tests` antes de executar. **Não corrigir erros simplesmente removendo os registos negativos**; o objetivo é a reconciliação exata.
+Os dois scripts encontram-se em [src/tests/e_redes](../../../src/tests/e_redes). **Não corrigir erros simplesmente removendo os registos negativos**; o objetivo é a reconciliação exata.
 
 ## 6. Infraestrutura analítica: Iceberg REST, Spark e Trino
 
-O ficheiro `../../../src/docker-compose-analytics.yml` contém apenas três serviços analíticos e liga-os à rede **externa** do SeaweedFS existente.
+O ficheiro [`src/docker-compose-analytics.yml`](../../../src/docker-compose-analytics.yml) contém apenas três serviços analíticos e liga-os à rede **externa** do SeaweedFS existente.
 
 | Serviço / imagem validada | Função |
 |---|---|
@@ -228,7 +231,7 @@ O catálogo é configurado com `CATALOG_WAREHOUSE=s3://analytics/warehouse`, `CA
 
 ### 6.2 Spark e Apache Iceberg
 
-O ficheiro `../../../src/analytics/spark-defaults.conf` define:
+O ficheiro [`src/analytics/spark-defaults.conf`](../../../src/analytics/spark-defaults.conf) define:
 
 - `spark.sql.catalog.energia` → `org.apache.iceberg.spark.SparkCatalog`;
 - `spark.sql.catalog.energia.type=rest` e URI `http://iceberg-rest:8181`;
@@ -240,7 +243,7 @@ O **Apache Iceberg** é um formato de tabela, não um motor de SQL ou um servido
 
 ### 6.3 Trino
 
-O ficheiro `../../../src/analytics/trino/iceberg.properties` define `connector.name=iceberg` e `iceberg.catalog.type=rest`, apontando para o **mesmo catálogo REST** que o Spark. Também configura acesso S3 ao SeaweedFS. No Trino, a tabela aparece sob o catálogo `iceberg`; no Spark, o alias configurado é `energia`.
+O ficheiro [`src/analytics/trino/iceberg.properties`](../../../src/analytics/trino/iceberg.properties) define `connector.name=iceberg` e `iceberg.catalog.type=rest`, apontando para o **mesmo catálogo REST** que o Spark. Também configura acesso S3 ao SeaweedFS. No Trino, a tabela aparece sob o catálogo `iceberg`; no Spark, o alias configurado é `energia`.
 
 | Operação | Nome totalmente qualificado |
 |---|---|
@@ -293,7 +296,7 @@ Executar o job **dentro do container Spark**:
 docker compose -p energia-analytics -f src\docker-compose-analytics.yml exec -T spark-iceberg spark-submit /opt/work/jobs/e_redes_to_iceberg.py
 ```
 
-O ficheiro `../../../src/analytics/jobs/e_redes_to_iceberg.py` realiza os seguintes passos:
+O ficheiro [`src/analytics/jobs/e_redes_to_iceberg.py`](../../../src/analytics/jobs/e_redes_to_iceberg.py) realiza os seguintes passos:
 
 1. Lê `/opt/work/input/consumo_mensal_2021-2025.parquet`.
 2. Valida **16 680 linhas**, **278 municípios** e consumo total **227689752420.753 kWh**.
@@ -366,7 +369,7 @@ docker compose -p energia-analytics -f src\docker-compose-analytics.yml exec -T 
 docker compose -p energia-analytics -f src\docker-compose-analytics.yml exec -T trino trino --execute "SHOW CREATE TABLE iceberg.e_redes.consumo_mensal_2021_2025"
 ```
 
-Nas execuções de 12/12/2026, `SHOW CATALOGS` incluiu `iceberg` e `SHOW TABLES` devolveu `consumo_mensal_2021_2025`. Foram ainda executados, com sucesso, os **11 testes SQL** no ficheiro `../../../src/analytics/sql/validate_e_redes.sql`:
+Nas execuções de 12/12/2026, `SHOW CATALOGS` incluiu `iceberg` e `SHOW TABLES` devolveu `consumo_mensal_2021_2025`. Foram ainda executados, com sucesso, os **11 testes SQL** no ficheiro [`src/analytics/sql/validate_e_redes.sql`](../../../src/analytics/sql/validate_e_redes.sql):
 
 | Verificação SQL | Resultado observado |
 |---|---:|
@@ -410,29 +413,30 @@ O ficheiro SQL é para **Trino**, não para Microsoft SQL Server. Pode-se colar 
 type src\analytics\sql\validate_e_redes.sql | docker compose -p energia-analytics -f src\docker-compose-analytics.yml exec -T trino trino --file /dev/stdin
 ```
 
-**Execução confirmada em 12/12/2026:** os 11 testes SQL foram executados pelo CMD com código de saída `0`, utilizando o ficheiro existente em `../../../src/analytics/sql/validate_e_redes.sql`:
+**Execução confirmada em 12/12/2026:** os 11 testes SQL foram executados pelo CMD com código de saída `0`, utilizando o ficheiro existente em [`src/analytics/sql/validate_e_redes.sql`](../../../src/analytics/sql/validate_e_redes.sql):
 
 ```cmd
-docker compose -p energia-analytics -f src\docker-compose-analytics.yml exec -T trino trino --file /dev/stdin --output-format ALIGNED < src\analytics\sql\validate_e_redes.sql > documentacao\relatorio\03_validacao_trino_sql.txt 2>&1
+if not exist logs\validacao mkdir logs\validacao
+docker compose -p energia-analytics -f src\docker-compose-analytics.yml exec -T trino trino --file /dev/stdin --output-format ALIGNED < src\analytics\sql\validate_e_redes.sql > logs\validacao\e_redes.txt 2>&1
 echo Codigo de saida: %ERRORLEVEL%
-type documentacao\relatorio\03_validacao_trino_sql.txt
+type logs\validacao\e_redes.txt
 ```
 
 **Resultados adicionais (testes 07–11):** todos os 60 meses apresentam 278 concelhos, sem falhas de cobertura; nenhuma inconsistência entre código e designação territorial; zero designações em branco; consulta Top 10 devolveu 10 linhas; tabela de snapshots Iceberg devolveu um commit `append` com `16 680` registos, `5` ficheiros Parquet e `5` partições. Snapshot: `6085330178261395655` (2026-12-12 11:39:49 UTC). O ficheiro TXT referido acima guarda os resultados completos dos 11 testes.
 
 ## 12. Gestão de evidências e interpretação
 
-No estado do repositório partilhado em 12/12/2026, as evidências localizam-se em `documentacao/relatorio/`:
+As [evidências de referência](../../evidencias) ficam separadas das saídas locais em `logs/validacao/`.
 
 | Ficheiro | Natureza | Demonstração |
 |---|---|---|
-| `03_validacao_trino_sql.txt` | Saída original do Trino, em texto | Os 11 testes SQL completos (código de saída confirmado `0`) |
-| `logs/evidencia_02_iceberg_e_redes_log_integral.txt` | Log original do Spark | Criação da tabela e commit Iceberg |
-| `imagens/evidencia_02_iceberg_e_redes.png` | **Transcrição visual**, não screenshot original | Síntese da validação Spark/Iceberg |
-| `imagens/image(20261212-112159).png` | Captura existente no arquivo | Evidência do ambiente e execução documentada |
-| `imagens/image(20261212-105205).png` | Captura existente no arquivo | Evidência de etapas anteriores |
+| [evidencia_e_redes_trino.txt](../../evidencias/evidencia_e_redes_trino.txt) | Saída original do Trino, em texto | Os 11 testes SQL completos (código de saída confirmado `0`) |
+| Log histórico sem cópia no repositório | Log original do Spark | Criação da tabela e commit Iceberg |
+| [evidencia_02_iceberg_e_redes.png](../../evidencias/imagens/evidencia_02_iceberg_e_redes.png) | **Transcrição visual**, não screenshot original | Síntese da validação Spark/Iceberg |
+| [image(20261212-112159).png](../../evidencias/imagens/image%2820261212-112159%29.png) | Captura existente no arquivo | Evidência do ambiente e execução documentada |
+| [image(20261212-105205).png](../../evidencias/imagens/image%2820261212-105205%29.png) | Captura existente no arquivo | Evidência de etapas anteriores |
 
-As restantes capturas encontram-se em `documentacao/relatorio/imagens/` e devem ser legendadas individualmente no relatório. Não classificar uma imagem formatada a partir de texto como captura direta do terminal. **Não repetir o job de criação da tabela Iceberg apenas para obter mais evidências:** pode tentar criar uma tabela já existente; confirmar primeiro o estado atual.
+As restantes capturas encontram-se em [docs/evidencias/imagens](../../evidencias/imagens) e devem ser legendadas individualmente no relatório. Não classificar uma imagem formatada a partir de texto como captura direta do terminal. **Não repetir o job de criação da tabela Iceberg apenas para obter mais evidências:** pode tentar criar uma tabela já existente; confirmar primeiro o estado atual.
 
 ## 13. Relação com o trabalho global do grupo
 

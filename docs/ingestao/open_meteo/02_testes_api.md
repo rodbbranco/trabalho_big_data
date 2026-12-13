@@ -80,7 +80,7 @@ No diário, a API obriga a indicar o fuso (`timezone`), porque precisa de saber 
 |---|---|
 | Modelo | `era5_seamless` |
 | Granularidade | Diária |
-| Variáveis | 9 (ver `fontes/open-meteo-dataset.md`) |
+| Variáveis | 9 (ver [ficha da fonte](../../fontes/open-meteo-dataset.md)) |
 | Período | 2021-01-01 a 2025-12-31 |
 | Fuso | `Europe/Lisbon` |
 | Locais | 278 centroides (`concelhos_centroides.csv`) |

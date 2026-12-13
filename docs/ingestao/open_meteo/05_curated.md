@@ -9,7 +9,7 @@ O script `src/transform/open_meteo_raw_to_curated.py` transforma as respostas di
 
 Para partilhar a RAW sem repetir os pedidos à API, consultar o guia [`04_partilha_snapshot.md`](04_partilha_snapshot.md). O snapshot documentado tem **1 390 pares JSON/metadados** (278 municípios × 5 anos). A conversão RAW→CURATED é um passo **distinto**, não substituído pelo snapshot.
 
-## 2. Pré-requisitos e execução em CMD (raiz `Trabalho_BD`)
+## 2. Pré-requisitos e execução em CMD (raiz do repositório)
 
 Ter o Docker Desktop e o SeaweedFS do grupo ativos e a zona `raw` já preenchida com os JSON; nunca remover os volumes existentes. No ambiente Python do projeto, instalar as dependências:
 

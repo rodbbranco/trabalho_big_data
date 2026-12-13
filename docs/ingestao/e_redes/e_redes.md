@@ -3,7 +3,7 @@
 Usamos dois scripts para poder repetir a preparação a partir da mesma extração.
 ## Como reproduzir no Windows
 
-Cada elemento pode executar a recolha no seu PC com Python, Docker Desktop e uma cópia atualizada do repositório. Abrimos o PowerShell na raiz do projeto, onde se encontram as pastas `src` e `documentacao`.
+Cada elemento pode executar a recolha no seu PC com Python, Docker Desktop e uma cópia atualizada do repositório. Abrimos o PowerShell na raiz do projeto, onde se encontram as pastas `src` e [docs](../..).
 
 Na primeira utilização, preparamos o ambiente Python do projeto.
 
