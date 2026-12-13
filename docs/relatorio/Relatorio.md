@@ -26,11 +26,11 @@ Santarém · 13 de dezembro de 2026
 
 ## Resumo
 
-Este relatório documenta a implementação do projeto de grupo dedicado à análise do consumo de energia elétrica nos 278 municípios de Portugal Continental entre 2021 e 2025, integrando três fontes heterogéneas: consumos faturados da E-REDES (mensais), observações meteorológicas históricas do Open-Meteo (diárias) e população residente da PORDATA (anual). A solução assenta em Python, Docker Compose, SeaweedFS compatível com S3, Parquet, Apache Spark, Apache Iceberg e Trino. O enfoque corresponde à primeira entrega, dedicada aos fundamentos, à ingestão batch e ao armazenamento.
+Neste projeto, analisámos os dados do consumo de energia elétrica nos 278 municípios de Portugal Continental entre 2021 e 2025, integrando três fontes heterogéneas: consumos faturados da E-REDES (mensais), observações meteorológicas históricas do Open-Meteo (diárias) e população residente da PORDATA (anual). A solução assenta em Python, Docker Compose, SeaweedFS compatível com S3, Parquet, Apache Spark, Apache Iceberg e Trino. O enfoque corresponde à primeira entrega, dedicada aos fundamentos, à ingestão batch e ao armazenamento.
 
-A verificação do arquivo do projeto confirmou um snapshot Open-Meteo com 1 390 pedidos completos, 507 628 observações concelho-dia e correspondência SHA-256 de todas as respostas; o ficheiro local PORDATA tem 310 linhas, incluindo 278 municípios, e apresenta correspondência territorial integral com os centroides. A E-REDES dispõe de 16 680 registos municipais mensais na tabela Iceberg, cujo consumo agregado é 227 689 752 420,753 kWh. Onze consultas de validação foram executadas com êxito através do Trino, sem duplicados, nulos essenciais ou lacunas temporais.
+Validámos o snapshot do Open-Meteo e confirmámos 1 390 pedidos completos, 507 628 observações concelho-dia e correspondência SHA-256 de todas as respostas. O ficheiro local PORDATA tem 310 linhas, incluindo 278 municípios, e apresenta correspondência territorial integral com os centroides. A E-REDES dispõe de 16 680 registos municipais mensais na tabela Iceberg, cujo consumo agregado é 227 689 752 420,753 kWh. Executámos onze consultas de validação no Trino e não detetámos duplicados, nulos essenciais ou lacunas temporais.
 
-O código e a documentação demonstram os mecanismos de ingestão e curadoria das três fontes. A meteorologia Open-Meteo foi convertida em Parquet anual (507 628 observações concelho-dia) e carregada em duas tabelas Apache Iceberg, diária e mensal, consultáveis no Trino. A população PORDATA foi carregada numa tabela Iceberg anual. Em 13/12/2026 validámos no mesmo Trino a junção E-REDES × Open-Meteo × PORDATA: 16 680 registos mensais de consumo, 16 680 correspondências climáticas, 16 680 correspondências populacionais e zero faltas em ambas as fontes. A componente NoSQL foi carregada em MongoDB com 1 390 documentos JSON (um por concelho e ano), índices específicos e demonstrações documentadas de operações. A tabela analítica integrada materializada, com indicadores adicionais, fica reservada à Parte II; a integração lógica em SQL já está comprovada.
+Implementámos a ingestão e a curadoria das três fontes. A meteorologia Open-Meteo foi convertida em Parquet anual (507 628 observações concelho-dia) e carregada em duas tabelas Apache Iceberg, diária e mensal, consultáveis no Trino. A população PORDATA foi carregada numa tabela Iceberg anual. Em 13/12/2026 validámos no mesmo Trino a junção E-REDES × Open-Meteo × PORDATA: 16 680 registos mensais de consumo, 16 680 correspondências climáticas, 16 680 correspondências populacionais e zero faltas em ambas as fontes. A componente NoSQL foi carregada em MongoDB com 1 390 documentos JSON (um por concelho e ano), índices específicos e demonstrações documentadas de operações. A tabela analítica integrada materializada, com indicadores adicionais, fica reservada à Parte II; a integração lógica em SQL já está comprovada.
 
 Palavras-chave: Big Data; energia elétrica; Portugal; E-REDES; Open-Meteo; PORDATA; SeaweedFS; Parquet; Apache Iceberg; Trino; qualidade de dados.
 
@@ -38,7 +38,7 @@ Palavras-chave: Big Data; energia elétrica; Portugal; E-REDES; Open-Meteo; PORD
 
 This report describes a group Big Data project analysing electricity consumption across the 278 mainland Portuguese municipalities from 2021 to 2025. It combines heterogeneous monthly E-REDES data, daily historical Open-Meteo weather observations and annual PORDATA population statistics. The implemented architecture uses Python batch ingestion, Docker Compose, S3-compatible SeaweedFS object storage, Parquet, Apache Spark, Apache Iceberg and Trino.
 
-The supplied archive was independently inspected. The Open-Meteo snapshot includes 1,390 municipality-year responses, corresponding to 507,628 municipality-day records, and was converted into annual Parquet files. The Iceberg catalogue contains E-REDES monthly consumption (16,680 records), Open-Meteo daily (507,628) and monthly (16,680) weather datasets, and PORDATA annual population (1,390). A Trino SQL join executed on 13 December 2026 matched all 16,680 electricity observations with both weather and population, with no unmatched records. MongoDB holds 1,390 source JSON documents. A persistent combined analytics table remains a future enhancement rather than a Part I prerequisite.
+We validated 1,390 municipality-year responses from Open-Meteo and converted the 507,628 daily records into annual Parquet files. The Iceberg catalogue contains E-REDES monthly consumption (16,680 records), Open-Meteo daily (507,628) and monthly (16,680) weather datasets, and PORDATA annual population (1,390). A Trino SQL join executed on 13 December 2026 matched all 16,680 electricity observations with both weather and population, with no unmatched records. MongoDB holds 1,390 source JSON documents. A persistent combined analytics table remains a future enhancement rather than a Part I prerequisite.
 
 ## Acrónimos e siglas
 
@@ -108,9 +108,11 @@ O consumo de eletricidade não se distribui uniformemente no território nem ao 
 | Veracidade | Faltas de correspondência territorial, revisões estatísticas, limites da API, extrapolação do clima de um ponto para um município. |
 | Valor | Base para comparar consumos no território e estudar relações com população e variáveis meteorológicas. |
 
-### 1.4. Âmbito e critérios de evidência
+### 1.4. Âmbito da Parte I e método de validação
 
-A versão de referência desta revisão é o arquivo Trabalho_BD(1).7z, fornecido em 13/12/2026, complementado pelo enunciado oficial da Parte I e pelos resultados de execução reais partilhados pelo grupo em 12 e 13/12/2026. A inspeção do arquivo confirma o código e a documentação, e os logs do ambiente Docker do grupo confirmam as cargas Iceberg e a junção das três fontes. Distinguimos resultados executados, resultados arquivados e funcionalidades planeadas; não apresentamos a integração SQL como uma tabela analítica materializada.
+Na Parte I, construímos uma infraestrutura comum para recolher, preparar e consultar os dados da E-REDES, do Open-Meteo e da PORDATA. Para cruzar as três fontes, adotámos o concelho e o mês como unidade de análise. Agregámos as observações meteorológicas diárias por mês e associámos a cada mês a população residente do respetivo ano.
+
+Nos dias 12 e 13 de dezembro de 2026, verificámos a cobertura territorial e temporal dos dados, procurámos duplicados e valores em falta e comparámos os totais de consumo antes e depois da agregação. No Trino, confirmámos que cada registo mensal de consumo tinha correspondência nas duas outras fontes. Reunimos os resultados destas verificações no anexo B. Para a Parte II, reservámos a criação de uma tabela persistente com os dados integrados e o cálculo de indicadores por habitante.
 
 <a id="sec-60"></a>
 
@@ -124,17 +126,17 @@ A E-REDES disponibiliza o conjunto “Consumos faturados por município — últ
 
 A Historical Weather API do Open-Meteo responde em JSON, utilizando o modelo era5_seamless, fuso Europe/Lisbon e um ponto geográfico representativo por concelho. São recolhidas nove variáveis: temperatura média, máxima e mínima, temperatura aparente média, humidade relativa média, radiação solar diária, nebulosidade média, velocidade máxima do vento e precipitação diária. Um pedido corresponde a um concelho e a um ano. A granularidade diária permite agregação posterior ao mês, compatível com a E-REDES.
 
-O snapshot recebido foi inspecionado diretamente: 1 390 respostas, 2 780 ficheiros JSON (respostas e recibos), 278 concelhos em cada um dos cinco anos, 507 628 observações diárias previstas e zero valores nulos nas nove séries incluídas. Os 1 390 resumos SHA-256 dos JSON coincidem com os recibos; adicionalmente, as 2 780 entradas do MANIFEST.json coincidem com os respetivos tamanhos e SHA-256. Esta inspeção comprova a completude do arquivo exportado, não constitui por si só prova de que a zona curated S3 atual contenha os cinco Parquet.
+Ao validar o snapshot do Open-Meteo, contabilizámos 1 390 respostas, 2 780 ficheiros JSON (respostas e recibos), 278 concelhos em cada um dos cinco anos, 507 628 observações diárias previstas e zero valores nulos nas nove séries incluídas. Os 1 390 resumos SHA-256 dos JSON coincidem com os recibos; adicionalmente, as 2 780 entradas do MANIFEST.json coincidem com os respetivos tamanhos e SHA-256. O [registo de curadoria (EV-10)](../evidencias/evidencia_open_meteo_curated.txt) confirma que, em 12/12/2026, foram gravados sem erros cinco ficheiros Parquet na zona curated do SeaweedFS, um por ano de 2021 a 2025, com 278 concelhos por ano e 507 628 observações no total.
 
 ### 2.3. PORDATA — população residente
 
-O indicador “População residente: total” é divulgado pela PORDATA com produção estatística do INE. A aplicação exporta dados para XLSX; o pipeline converte a folha “Quadro” num CSV de sete colunas: âmbito geográfico, zona e os valores anuais de 2021 a 2025. O CSV fornecido contém 310 linhas: 278 municípios, 24 NUTS III, sete NUTS II e um agregado NUTS I. Os agregados são retidos em RAW mas removidos da tabela municipal preparada, evitando dupla contabilização.
+O indicador “População residente: total” é divulgado pela PORDATA com produção estatística do INE. A aplicação exporta dados para XLSX; o pipeline converte a folha “Quadro” num CSV de sete colunas: âmbito geográfico, zona e os valores anuais de 2021 a 2025. O CSV que gerámos contém 310 linhas: 278 municípios, 24 NUTS III, sete NUTS II e um agregado NUTS I. Os agregados são retidos em RAW mas removidos da tabela municipal preparada, evitando dupla contabilização.
 
-A verificação independente do CSV confirmou 278 nomes municipais distintos e correspondência de 278/278 com a tabela de centroides. A documentação técnica do grupo regista uma transformação posterior para 1 390 pares município-ano, em Parquet, e validações sem nulos ou duplicados. Esta última execução em S3 não foi reproduzida no ambiente deste relatório.
+Identificámos 278 nomes de municípios distintos no CSV e encontrámos correspondência para todos na tabela de centroides. A [evidência de execução e validação (EV-07)](../evidencias/evidencia_pordata_curated.txt) documenta a conclusão da pipeline em 38,92 segundos e a leitura direta do Parquet no SeaweedFS com PyArrow. A validação confirmou 1 390 registos município-ano, sem valores nulos, duplicados ou valores de população inválidos.
 
 ### 2.4. Referência territorial CAOP 2025
 
-A DGT fornece a CAOP 2025. O script do grupo lê a camada de municípios, consolida geometria por DTMN e calcula um ponto representativo. A geometria é primeiro transformada para EPSG:3763, adequado ao cálculo de centroide e área; o ponto é convertido para WGS84/EPSG:4326 para utilização na API. Se o centroide geométrico cair fora do polígono, utiliza-se representative_point(). O CSV resultante contém 278 códigos territoriais únicos: 276 centroides e dois pontos representativos.
+A DGT fornece a CAOP 2025. O script que desenvolvemos lê a camada de municípios, consolida geometria por DTMN e calcula um ponto representativo. A geometria é primeiro transformada para EPSG:3763, adequado ao cálculo de centroide e área; o ponto é convertido para WGS84/EPSG:4326 para utilização na API. Se o centroide geométrico cair fora do polígono, utiliza-se representative_point(). O CSV resultante contém 278 códigos territoriais únicos: 276 centroides e dois pontos representativos.
 
 ### 2.5. Granularidades, chaves e volumes
 
@@ -147,7 +149,7 @@ A DGT fornece a CAOP 2025. O script do grupo lê a camada de municípios, consol
 | Open-Meteo Iceberg mensal | Concelho × mês | concelho_cod + ano + mes | 16 680 linhas |
 | Open-Meteo MongoDB | Documento concelho × ano | _id = concelho_cod + ano | 1 390 documentos |
 | PORDATA origem | Região / município × 5 anos | âmbito + zona | 310 linhas |
-| PORDATA municipal (pipeline) | Concelho × ano | concelho_cod + ano | 1 390 linhas reportadas |
+| PORDATA municipal (pipeline) | Concelho × ano | concelho_cod + ano | 1 390 linhas validadas |
 
 ### 2.6. Dicionário de dados harmonizado
 
@@ -234,7 +236,7 @@ Excerto representativo. O ficheiro integral contém as portas, credenciais locai
 | raw | raw/open_meteo/daily/ano=AAAA/concelho=CCCC.json | Resposta JSON por concelho/ano. |
 | raw | raw/pordata/populacao_por_municipio_2021-2025.csv | CSV convertido do XLSX. |
 | curated | curated/e-redes/consumo_mensal_2021-2025.parquet | Consumo agregado mensal. |
-| curated | curated/pordata/populacao_por_municipio_2021-2025.parquet | População municipal anual, reportada. |
+| curated | curated/pordata/populacao_por_municipio_2021-2025.parquet | População municipal anual validada. |
 | curated | curated/open_meteo/daily/ano=AAAA/open_meteo_daily_AAAA.parquet | Clima diário; 5 ficheiros, 507 628 linhas, validado. |
 | analytics | analytics/warehouse/e_redes/consumo_mensal_2021_2025 | Tabela Apache Iceberg criada e consultada. |
 | analytics | analytics/warehouse/open_meteo/clima_diario | Tabela Apache Iceberg diária (507 628 linhas). |
@@ -305,7 +307,7 @@ destino.gravar(chave, r.content)       # resposta original
 destino.gravar(chave_meta, json.dumps(meta).encode("utf-8"))
 ```
 
-O diário técnico do grupo documenta falhas de ligação, tentativas de retoma e limites diários HTTP 429 entre 6 e 8 de dezembro, terminando com 1 390/1 390 pedidos. O arquivo open_meteo_raw_v1.tar.gz foi exportado com MANIFEST.json e publicado numa GitHub Release, tag dados-open-meteo-v1, para que os colegas possam importar os dados sem repetir os pedidos externos.
+Entre 6 e 8 de dezembro, registámos falhas de ligação e respostas HTTP 429 ao atingirmos os limites diários da API. Retomámos a recolha até concluirmos os 1 390 pedidos. Para permitir a reutilização dos dados sem repetir os pedidos à API, exportámos o ficheiro `open_meteo_raw_v1.tar.gz` com o manifesto `MANIFEST.json` e publicámo-lo no GitHub com a etiqueta `dados-open-meteo-v1`.
 
 ### 4.5. Open-Meteo — transformação para Parquet
 
@@ -348,7 +350,7 @@ for step in STEPS:
 
 ### 4.7. PORDATA — unpivot, correspondência territorial e qualidade
 
-transform.py filtra o CSV RAW para “Município”, converte a população de texto com separadores de milhares para inteiros, e aplica Pandas melt para passar do formato horizontal (uma coluna por ano) para formato vertical (uma linha por concelho/ano). Um merge com o CSV de centroides associa os códigos oficiais a partir dos nomes; esta etapa já foi previamente validada pelo grupo, tendo sido observadas 1 390 linhas, zero correspondências em falta e zero duplicados. A implementação atual valida ainda o número de registos, 278 municípios, anos 2021–2025, nulos e populações não positivas antes de criar o Parquet Snappy em memória. O script download_pordata_parquet.py copia o ficheiro do SeaweedFS para a pasta de entrada do Spark. O job pordata_to_iceberg.py cria a tabela anual, consultável no Trino como iceberg.pordata.populacao_anual.
+transform.py filtra o CSV RAW para “Município”, converte a população de texto com separadores de milhares para inteiros, e aplica Pandas melt para passar do formato horizontal (uma coluna por ano) para formato vertical (uma linha por concelho/ano). Um merge com o CSV de centroides associa os códigos oficiais a partir dos nomes. Ao validar esta junção, obtivemos 1 390 linhas, sem correspondências em falta nem duplicados. A implementação atual valida ainda o número de registos, 278 municípios, anos 2021–2025, nulos e populações não positivas antes de criar o Parquet Snappy em memória. O script download_pordata_parquet.py copia o ficheiro do SeaweedFS para a pasta de entrada do Spark. O job pordata_to_iceberg.py cria a tabela anual, consultável no Trino como iceberg.pordata.populacao_anual.
 
 ```python
 df = df[df["Âmbito Geográfico"] == "Município"].copy()
@@ -360,7 +362,7 @@ df = df.merge(centroids, on="municipality", how="left")
 # 278 municipios x 5 anos = 1 390 linhas
 ```
 
-A associação por nome é funcional nos ficheiros recebidos, mas é mais frágil do que uma chave geográfica originalmente codificada. Nomes de municípios podem mudar ou conter diferenças tipográficas; recomenda-se manter uma tabela de correspondência auditável por código DTMN e verificar divergências em revisões futuras da fonte.
+A associação por nome é funcional nos dados que utilizámos, mas é mais frágil do que uma chave geográfica originalmente codificada. Nomes de municípios podem mudar ou conter diferenças tipográficas; recomenda-se manter uma tabela de correspondência auditável por código DTMN e verificar divergências em revisões futuras da fonte.
 
 ### 4.8. Apache Iceberg e catálogo REST
 
@@ -436,10 +438,10 @@ A escrita usa ReplaceOne com upsert, em lotes de 100. A primeira carga inseriu 1
 | E-REDES RAW | Período, cabeçalho, linhas e tamanho S3 | 268 899 linhas; 60 meses; execução documentada. |
 | E-REDES CURATED | Chaves, agregação decimal e reconciliação | 16 680 linhas; soma municipal verificada; captura CMD. |
 | Open-Meteo RAW | Recibos, 365/366 dias, 9 variáveis e SHA-256 | 1 390 JSON; 1 390 hashes corretos; 507 628 dias; 0 nulos na amostra completa. |
-| PORDATA CSV | Âmbito, volume e correspondência com centroides | 310 linhas, 278 municípios e 278 nomes alinhados (CSV do arquivo). |
+| PORDATA CSV | Âmbito, volume e correspondência com centroides | 310 linhas, 278 municípios e 278 nomes alinhados. |
 | PORDATA CURATED | Unpivot, 1 390 linhas, nulos e duplicados | Pipeline completa em 38,92 segundos. Parquet validado no SeaweedFS e tabela Iceberg validada no Trino (EV-07). |
 | Open-Meteo CURATED | Parquet anual, qualidade e cobertura | 5 Parquet; 507 628 linhas; 0 em falta, nulos, duplicados, fora de intervalo ou incoerências (EV-10, EV-11). |
-| Iceberg / Trino | Tabela, soma, chaves, schema e snapshots | 11 consultas com êxito, saída TXT integral no arquivo. |
+| Iceberg / Trino | Tabela, soma, chaves, schema e snapshots | 11 consultas concluídas com êxito (EV-04). |
 | Open-Meteo Iceberg / Trino | Contagens, cobertura, reconciliação e junção | 11 consultas; 16 680/16 680 linhas E-REDES com clima (EV-12). |
 | MongoDB | Carga, idempotência, índices e operações | 1 390 documentos; 2.ª carga sem duplicados; IXSCAN (EV-13). |
 
@@ -486,13 +488,13 @@ O log integral do job Spark regista a escrita de cinco ficheiros de dados em Par
 | 10 · Top 10 consumos | 10 municípios, Lisboa em primeiro. |
 | 11 · Snapshots | Snapshot 6085330178261395655 e cinco ficheiros. |
 
-O ficheiro SQL no arquivo ainda mantém um comentário inicial que identifica os testes 07–11 como “não executados”; esse comentário ficou desatualizado. O TXT com a execução integral prova que os onze testes foram efetivamente corridos e concluídos com sucesso. Recomenda-se atualizar esse comentário no próximo commit do grupo.
+Executámos os onze testes no Trino em 12/12/2026 e guardámos os resultados completos em EV-04. O comentário inicial do ficheiro SQL sobre os testes 07–11 é anterior a esta execução.
 
-### 5.5. Evidências independentes sobre as outras fontes
+### 5.5. Validação dos dados do Open-Meteo e da PORDATA
 
-Foi aberto o arquivo open_meteo_raw_v1.tar.gz do arquivo original, calculado o seu SHA-256 e examinados os 1 390 JSON e os 1 390 recibos. Foram verificadas 278 respostas por ano, os anos completos, o mesmo conjunto de códigos em cada período, nove variáveis de igual comprimento, hashes corretos de todas as respostas e integridade das 2 780 entradas do manifesto. SHA-256 do arquivo: cda253dc272d196360e2fe17ce4918ae893db0cce7bbaaca2cf4be232161966f. Não foram detetados nulos nas nove variáveis, mas esta inspeção não substitui a avaliação semântica de valores meteorológicos anómalos.
+Calculámos o SHA-256 do ficheiro `open_meteo_raw_v1.tar.gz` e analisámos os 1 390 ficheiros JSON e os respetivos recibos. Confirmámos 278 respostas por ano, os anos completos, o mesmo conjunto de códigos em cada período, nove variáveis de igual comprimento, hashes corretos de todas as respostas e integridade das 2 780 entradas do manifesto. SHA-256 do arquivo: cda253dc272d196360e2fe17ce4918ae893db0cce7bbaaca2cf4be232161966f. Não foram detetados nulos nas nove variáveis, mas esta inspeção não substitui a avaliação semântica de valores meteorológicos anómalos.
 
-A curadoria meteorológica foi executada sobre o SeaweedFS do ambiente comum, e o log e o relatório de qualidade foram arquivados (EV-10, EV-11). No Trino, onze consultas confirmaram 507 628 linhas diárias em 1 826 datas, sem duplicados, nulos ou incoerências; 365 ou 366 dias por município e ano; 16 680 linhas mensais que somam exatamente os 507 628 dias; e a reconciliação da precipitação total entre a tabela diária e a mensal, com diferença de 0,0 mm (EV-12).
+Executámos a curadoria meteorológica no SeaweedFS e guardámos o registo da execução e o relatório de qualidade (EV-10, EV-11). No Trino, onze consultas confirmaram 507 628 linhas diárias em 1 826 datas, sem duplicados, nulos ou incoerências; 365 ou 366 dias por município e ano; 16 680 linhas mensais que somam exatamente os 507 628 dias; e a reconciliação da precipitação total entre a tabela diária e a mensal, com diferença de 0,0 mm (EV-12).
 
 A pipeline da PORDATA terminou em 38,92 segundos e o Parquet foi validado por leitura direta no SeaweedFS ([docs/evidencias/evidencia_pordata_curated.txt](../evidencias/evidencia_pordata_curated.txt)). Sete consultas no Trino confirmaram 1 390 registos, 278 concelhos em cada ano de 2021 a 2025, zero duplicados, zero linhas com nulos, zero populações não positivas e zero códigos de concelho inválidos. A consulta de metadados confirmou o snapshot Iceberg 1771473347895138697 com 1 390 registos ([docs/evidencias/evidencia_pordata_trino.txt](../evidencias/evidencia_pordata_trino.txt)).
 
@@ -616,11 +618,11 @@ A ingestão meteorológica usa recibos .meta.json escritos depois da resposta pa
 
 ### 7.3. Replicação e disponibilidade
 
-O SeaweedFS foi utilizado como um único serviço local com volume persistente; no arquivo não há configuração ou ensaio de replicação de volumes. Um volume Docker não equivale a uma cópia de segurança independente. A continuidade entre reinícios foi testada e documentada pelos colegas, mas tolerância real a falha de host ou nó não foi demonstrada. O catálogo REST usa SQLite num volume Docker e constitui também um ponto único de falha. O MongoDB corre também como instância única; em produção usaríamos um replica set de três nós com writeConcern majority, para não perder escritas confirmadas, e leituras analíticas em secundários (secondaryPreferred), aceitando um ligeiro atraso.
+Utilizámos uma única instância local do SeaweedFS com um volume persistente. Confirmámos que os dados se mantinham após o reinício do serviço. Não configurámos a replicação de volumes nem testámos a recuperação após a falha de um nó ou da máquina anfitriã. Um volume Docker não substitui uma cópia de segurança independente. O catálogo REST usa SQLite num volume Docker e constitui também um ponto único de falha. O MongoDB corre também como instância única; em produção usaríamos um replica set de três nós com writeConcern majority, para não perder escritas confirmadas, e leituras analíticas em secundários (secondaryPreferred), aceitando um ligeiro atraso.
 
 ### 7.4. Segurança, licenciamento e ética
 
-As portas dos serviços expostos ao anfitrião foram ligadas a 127.0.0.1, reduzindo acessos remotos acidentais. Todavia, as credenciais S3 any/any são adequadas apenas para laboratório e não devem ser publicadas como modelo de produção. Deve-se utilizar autenticação efetiva, credenciais externas aos ficheiros, privilégios mínimos e cópias de segurança. A origem Open-Meteo requer atribuição; a E-REDES e a CAOP têm condições próprias que devem ser respeitadas; para PORDATA, a documentação do grupo assinala que as condições específicas de redistribuição ainda exigem confirmação. Os datasets descritos contêm estatísticas agregadas, sem identificadores pessoais diretos.
+As portas dos serviços expostos ao anfitrião foram ligadas a 127.0.0.1, reduzindo acessos remotos acidentais. Todavia, as credenciais S3 any/any são adequadas apenas para laboratório e não devem ser publicadas como modelo de produção. Deve-se utilizar autenticação efetiva, credenciais externas aos ficheiros, privilégios mínimos e cópias de segurança. A origem Open-Meteo requer atribuição; a E-REDES e a CAOP têm condições próprias que devem ser respeitadas. Quanto à PORDATA, ainda precisamos de confirmar as condições específicas de redistribuição. Os datasets descritos contêm estatísticas agregadas, sem identificadores pessoais diretos.
 
 <a id="sec-200"></a>
 
@@ -718,7 +720,7 @@ docker compose -p energia-analytics -f src/docker-compose-analytics.yml exec -T 
 
 | Requisito da Parte I | Estado nesta versão | Evidência / ressalva |
 | --- | --- | --- |
-| Pelo menos 2 fontes heterogéneas | Comprovado | E-REDES, Open-Meteo e PORDATA no arquivo. |
+| Pelo menos 2 fontes heterogéneas | Comprovado | Integrámos dados da E-REDES, do Open-Meteo e da PORDATA. |
 | Ingestão batch | Implementado; evidências diversas | Três pipelines Python; logs e documentação. |
 | Object Storage compatível com S3 | Comprovado na execução documentada | SeaweedFS, buckets raw/curated/analytics. |
 | Parquet na zona curated | Comprovado para E-REDES, Open-Meteo e PORDATA | Logs e relatório de qualidade do Open-Meteo (EV-10, EV-11). A validação direta do Parquet PORDATA consta de EV-07. |
@@ -726,8 +728,8 @@ docker compose -p energia-analytics -f src/docker-compose-analytics.yml exec -T 
 | Sistema NoSQL com escrita/leitura | Comprovado | MongoDB 8.0; 1 390 documentos; 9 operações (EV-13). |
 | Dicionário e metadados | Parcialmente implementado | Documentação por fonte; JSON .meta e MANIFEST. |
 | Particionamento/replicação/consistência | Discutido; replicação não demonstrada | Ano no Iceberg; snapshot, volume persistente; sem redundância. |
-| Reprodução, código, evidências | Parcialmente comprovado | Scripts presentes; logs completos E-REDES; mais testes end-to-end necessários. |
-| Tabela integrada das três fontes | Parcial | E-REDES × Open-Meteo validada no Trino (16 680); falta a população. |
+| Reprodução, código e evidências | Implementado e documentado | Scripts, guias de execução e evidências de validação das três fontes, Iceberg, Trino e MongoDB. Reprodução integral em ambiente limpo por demonstrar. |
+| Integração das três fontes | Comprovada em SQL | Junção E-REDES × Open-Meteo × PORDATA validada no Trino, com 16 680 registos únicos e zero correspondências em falta (EV-14). Materialização prevista para a Parte II. |
 
 A componente NoSQL tem 1 390 documentos carregados em MongoDB e o respetivo script de demonstração de leituras, escritas, agregações e índices. As três fontes encontram-se carregadas em Iceberg e disponíveis no Trino. Em 13/12/2026, a integração SQL E-REDES × Open-Meteo × PORDATA devolveu 16 680 linhas, sem faltas de clima ou de população. A materialização de uma tabela final e a exploração analítica aprofundada ficam para a Parte II.
 
@@ -761,7 +763,7 @@ Eurostat — Cooling and heating degree days (metadados nrg_chdd). https://ec.eu
 
 SeaweedFS — Projeto e documentação técnica. https://github.com/seaweedfs/seaweedfs
 
-Grupo de projeto — documentação e código do repositório, conforme arquivo Trabalho_BD(1).7z (13/12/2026) e validações executadas nesse dia.
+Repositório do projeto — [código](../../src), [guias de ingestão](../ingestao) e [resultados das validações de 12 e 13 de dezembro de 2026](../evidencias).
 
 Enunciado_BigData_Parte 1.pdf — Projeto Integrado de Big Data, Mestrado em Informática Aplicada, 2026/2027.
 

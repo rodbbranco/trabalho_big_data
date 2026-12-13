@@ -1,60 +1,55 @@
-## Problema:
+# Consumo de eletricidade em Portugal Continental (2021–2025)
 
-O consumo de eletricidade varia muito entre os concelhos de Portugal Continental e ao
-longo do ano. Hoje não há uma visão integrada que explique se essas diferenças vêm do clima (temperatura e chuva), da
-população ou de outros fatores, porque os dados estão dispersos por fontes com formatos e granularidades diferentes:
-E-REDES mensal, Open-Meteo horária e PORDATA anual.
+## Problema e objetivos
 
-O projeto quer integrar as três fontes numa arquitetura Big Data, entre 2021 e 2025, para responder a três perguntas:
+Como varia o consumo de eletricidade entre concelhos e ao longo do ano? Para estudar esta questão, reunimos dados de consumo faturado, meteorologia e população residente dos 278 concelhos de Portugal Continental entre janeiro de 2021 e dezembro de 2025.
 
-- Como evolui o consumo no tempo e no território?
-- Que parte da variação se explica pela meteorologia? Por exemplo, os picos de inverno e de verão.
-- Que concelhos consomem mais ou menos por residente, e porquê?
+Escolhemos o concelho e o mês como unidade de análise porque a E-REDES publica o consumo mensal. Na Parte I, preparámos os dados e validámos a integração das três fontes. Esta base permite explorar três questões:
 
-## Vs mais relevantes
+- Como evoluiu o consumo mensal em cada concelho entre 2021 e 2025?
+- Que relação existe entre as variações sazonais do consumo e as condições meteorológicas?
+- Como muda a comparação entre concelhos quando calculamos o consumo por residente?
 
-- Variedade: três fontes com formatos diferentes (CSV, API JSON, tabela estatística) e granularidades distintas (mensal,
-  horária, anual).
-- Veracidade: nomes e códigos de concelho que não coincidem entre fontes, a meteo de um ponto a representar um concelho
-  inteiro e a população anual aplicada a dados mensais.
-- Valor: perceber os padrões de consumo e o consumo por residente.
+## Fontes e preparação dos dados
 
-## Arquitetura:
+| Fonte | Dados de origem | Preparação para a análise mensal |
+| --- | --- | --- |
+| [E-REDES](fontes/e-redes-dataset.md) | Consumo faturado mensal em kWh, em CSV | Somámos os registos de cada concelho e mês. |
+| [Open-Meteo](fontes/open-meteo-dataset.md) | Observações meteorológicas diárias em JSON, num ponto por concelho | Agregámos as 507 628 observações diárias por concelho e mês, calculando, por exemplo, a temperatura média e a precipitação acumulada. |
+| [PORDATA](fontes/pordata-dataset.md) | População residente anual em XLSX | Convertemos o ficheiro para CSV, selecionámos os municípios e associámos a população de cada ano aos doze meses correspondentes. |
 
-- Ingestão: scripts Python agendados (Airflow ou cron). Fazem download do CSV/API da E-REDES, chamam a API do Open-Meteo
-  (uma coordenada por concelho, ~278) e importam o export da PORDATA.
-- Armazenamento: SeaweedFS (S3) com tabelas Apache Iceberg em Parquet, organizadas em bronze (dados brutos), silver
-  (dados limpos, com códigos de concelho uniformizados e meteo agregada ao mês) e gold (factos consumo × meteo ×
-  população).
-- Processamento: PySpark, escreve diretamente em Iceberg
-- Consulta e visualização SQL: SQL com Trino. Faz queries federadas, ou seja, junta Iceberg e NoSQL na mesma query, e
-  isso resolve o ponto seguinte. A alternativa seria Spark SQL, mas o Trino é melhor para consultas interativas e para
-  ligar ao Superset.
-- Consulta e visualização NoSQL: MongoDB para guardar as respostas JSON em bruto do Open-Meteo, uma por concelho. É um
-  caso natural de documentos com o schema da API. Depois, o Trino tem um conector para MongoDB, por isso dá para mostrar
-  uma query que junta MongoDB e Iceberg.
+## Variedade, veracidade e valor dos dados
 
-## Stack:
+- **Variedade.** As três fontes combinam formatos e frequências diferentes. Para as cruzar, uniformizámos os códigos dos concelhos e preservámos os zeros iniciais.
+- **Veracidade.** Verificámos a cobertura temporal, a unicidade das chaves e a correspondência entre fontes. Um único ponto meteorológico pode não representar todo o concelho e o mês de faturação pode diferir do mês de utilização da eletricidade.
+- **Valor.** A integração permite comparar padrões sazonais e contextualizar o consumo de concelhos com populações diferentes. As associações observadas, por si só, não demonstram causalidade.
 
-- Infra: Docker Compose
-    - Instalação e reprodução do ambiente
-- Ingestão: Python
-    - Recolher dados das três fontes
-- Armazenamento/Object Storage: SeaweedFS (S3)
-    - Armazenamento compatível com S3
-- Formato de ficheiros: Parquet
-    - Armazenamento colunar, otimização
-- Formato de tabelas: Apache Iceberg
-    - Gestão de tabelas analíticas
-- Processamento: PySpark
-    - Limpeza, transformação e agregação
-- SQL: Trino
-    - Consulta e visualização
-- NoSQL: MongoDB
-    - Guardar respostas JSON em bruto
+## Arquitetura implementada
 
-## Fontes:
+Usámos Docker Compose para configurar os serviços e executámos a ingestão em lote com [scripts Python](../src/ingest). Organizámos o armazenamento no SeaweedFS, compatível com S3, em três zonas:
 
-- e-redes: https://e-redes.opendatasoft.com/explore/dataset/3-consumos-faturados-por-municipio-ultimos-10-anos/export/?utm_source=chatgpt.com&disjunctive.distrito&disjunctive.concelho
-- PORDATA: https://www.pordata.pt/db/municipios/ambiente+de+consulta/tabela/5844635
-- histórico temperaturas: https://open-meteo.com/en/docs/historical-weather-api
+| Zona | Conteúdo |
+| --- | --- |
+| `raw` | CSV da E-REDES e da PORDATA, respostas JSON do Open-Meteo e respetivos recibos de ingestão. |
+| `curated` | Ficheiros Parquet de consumo mensal, meteorologia diária e população anual, além dos relatórios de qualidade do Open-Meteo. |
+| `analytics` | Quatro tabelas Apache Iceberg escritas pelos [jobs PySpark](../src/analytics/jobs) em `s3://analytics/warehouse/`. Mantivemos o clima diário e criámos também uma tabela de clima mensal. |
+
+### Integração em SQL
+
+No Trino, juntámos as duas tabelas mensais e a tabela anual do catálogo Iceberg. Cruzámos o consumo com o clima por `concelho_cod`, `ano` e `mes`, e com a população por `concelho_cod` e `ano`.
+
+A [consulta de validação](../src/analytics/sql/validate_integracao_3_fontes.sql) devolveu [16 680 chaves únicas](evidencias/evidencia_integracao_3_fontes.txt), correspondentes a 278 concelhos durante 60 meses. Todos os registos de consumo tiveram correspondência nas duas outras fontes.
+
+### Componente documental
+
+Guardámos no MongoDB as respostas originais do Open-Meteo, com um documento por concelho e ano, num total de 1 390 documentos. Executámos as [operações de leitura, escrita e agregação](evidencias/evidencia_mongodb.txt) diretamente no MongoDB. A consulta de integração no Trino usa exclusivamente as tabelas Iceberg.
+
+## Trabalho previsto para a Parte II
+
+Prevemos materializar o resultado da junção numa tabela analítica, calcular indicadores de consumo por residente e aprofundar a análise dos padrões anuais e sazonais.
+
+## Fontes originais
+
+- [E-REDES — Consumos faturados por município](https://e-redes.opendatasoft.com/explore/dataset/3-consumos-faturados-por-municipio-ultimos-10-anos/export/)
+- [PORDATA — População residente](https://www.pordata.pt/db/municipios/ambiente+de+consulta/tabela/5844635)
+- [Open-Meteo — Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api)
