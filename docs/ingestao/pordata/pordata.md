@@ -3,7 +3,7 @@
 **Projeto Integrado de Big Data | 2026/2027**  
 **Tema:** Análise do Consumo de Energia Elétrica em Portugal: Relação com as Condições Meteorológicas e a População Residente  
 **Âmbito:** Portugal Continental, 2021–2025  
-**Estado:** pipeline executada de ponta a ponta em 38,92 segundos. O Parquet foi validado por leitura direta no SeaweedFS. Ver [evidência da execução e da validação](../relatorio/evidencia_pordata_curated.txt).
+**Estado:** pipeline executada de ponta a ponta em 38,92 segundos. O Parquet foi validado por leitura direta no SeaweedFS. Ver [evidência da execução e da validação](../../evidencias/evidencia_pordata_curated.txt).
 
 ## 1. Objetivo e enquadramento
 
@@ -48,7 +48,7 @@ flowchart TD
 
 ## 3. Estrutura do projeto
 
-A organização existente do grupo é preservada. O código da PORDATA encontra-se em `src/ingest/pordata/`.
+A organização existente do grupo é preservada. O código da PORDATA encontra-se em `../../../src/ingest/pordata`.
 
 ```text
 src/
@@ -206,7 +206,7 @@ python -m playwright install chromium
 - `playwright install chromium` instala o browser necessário, separadamente das bibliotecas Python.
 - `pip check` verifica a compatibilidade das dependências instaladas.
 
-Dependências diretas da pipeline PORDATA (`src/lib/py-pordata.txt`), com as versões comunicadas pelo utilizador:
+Dependências diretas da pipeline PORDATA (`../../../src/lib/py-pordata.txt`), com as versões comunicadas pelo utilizador:
 
 ```text
 boto3==1.44.19
@@ -322,7 +322,7 @@ A zona raw recebe o CSV já convertido, não uma cópia binária do XLSX origina
 
 ## 7. Ingestão batch para raw
 
-O script seguinte reproduz a ingestão realizada. Assume que se encontra em `src/ingest/pordata/` e que o CSV local tem o nome final confirmado.
+O script seguinte reproduz a ingestão realizada. Assume que se encontra em `../../../src/ingest/pordata` e que o CSV local tem o nome final confirmado.
 
 ```python
 from pathlib import Path
@@ -361,7 +361,7 @@ A partir de `src`:
 python .\ingest\pordata\batch.py
 ```
 
-A partir da própria pasta `src/ingest/pordata`, basta `python batch.py`, ajustando o nome caso o script existente seja diferente.
+A partir da própria pasta `../../../src/ingest/pordata`, basta `python batch.py`, ajustando o nome caso o script existente seja diferente.
 
 Destino confirmado:
 

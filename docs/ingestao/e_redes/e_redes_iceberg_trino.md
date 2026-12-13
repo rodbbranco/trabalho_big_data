@@ -38,7 +38,7 @@ SeaweedFS | bucket analytics -------------------|
    (ficheiros de dados Parquet + metadados Iceberg + snapshots)
 ```
 
-A cópia do Parquet CURATED para a pasta local `src/analytics/input/` serve apenas para leitura do Spark; **não é uma quarta zona nem uma nova fonte de verdade**.
+A cópia do Parquet CURATED para a pasta local `../../../src/analytics/input` serve apenas para leitura do Spark; **não é uma quarta zona nem uma nova fonte de verdade**.
 
 ## 2. Organização do repositório
 
@@ -73,7 +73,7 @@ Trabalho_BD/
 - Windows com Docker Desktop ativo (motor Linux/WSL2) e acesso ao CMD.
 - Python com `boto3` e `pyarrow` para os scripts RAW/CURATED e a transferência S3.
 - Repositório do grupo clonado; na execução documentada, a branch era `20261211_e-redes`.
-- Recurso `src/data/open_meteo/centroides/concelhos_centroides.csv` disponível para validar os 278 códigos territoriais.
+- Recurso `../../../src/data/open_meteo/centroides/concelhos_centroides.csv` disponível para validar os 278 códigos territoriais.
 - Portas locais 8333 (S3), 18181 (catálogo REST) e 8085 (Trino) livres; caso contrário, adaptar o Compose.
 
 No **CMD**, a partir da raiz `Trabalho_BD`, se ainda não existir um ambiente Python:
@@ -127,7 +127,7 @@ Nessa instalação nova, o nome provável da rede é `energia-base_default`, **m
 
 As credenciais `any`/`any` e a região `us-east-1` são **apenas de laboratório**. Não representam autenticação de produção.
 
-## 4. Ingestão RAW: `src/ingest/e_redes/raw.py`
+## 4. Ingestão RAW: `../../../src/ingest/e_redes/raw.py`
 
 O script utiliza o dataset público da E-REDES `3-consumos-faturados-por-municipio-ultimos-10-anos` na API Opendatasoft, pedindo uma exportação CSV filtrada por:
 
@@ -156,7 +156,7 @@ python src\ingest\e_redes\raw.py --ficheiro "C:\caminho\consumos.csv" --so-valid
 
 Na execução armazenada, o RAW continha **268 899 registos** (CSV de **27 309 981 bytes**). A repetição da ingestão pode atualizar o objeto no caminho original; efetuar apenas quando necessário.
 
-## 5. Preparação CURATED: `src/ingest/e_redes/curated.py`
+## 5. Preparação CURATED: `../../../src/ingest/e_redes/curated.py`
 
 O script lê o CSV RAW **diretamente do SeaweedFS**, sem voltar a descarregar a API, e produz dois ficheiros Parquet:
 
@@ -208,11 +208,11 @@ python tests\e_redes\validate_raw_curated_e_redes.py
 python tests\e_redes\validate_curated_e_redes.py
 ```
 
-Estes ficheiros de testes devem existir no checkout atual da branch. Caso algum ainda não tenha sido integrado, consultar a pasta `tests/e_redes/` antes de executar. **Não corrigir erros simplesmente removendo os registos negativos**; o objetivo é a reconciliação exata.
+Estes ficheiros de testes devem existir no checkout atual da branch. Caso algum ainda não tenha sido integrado, consultar a pasta `../../../src/tests` antes de executar. **Não corrigir erros simplesmente removendo os registos negativos**; o objetivo é a reconciliação exata.
 
 ## 6. Infraestrutura analítica: Iceberg REST, Spark e Trino
 
-O ficheiro `src/docker-compose-analytics.yml` contém apenas três serviços analíticos e liga-os à rede **externa** do SeaweedFS existente.
+O ficheiro `../../../src/docker-compose-analytics.yml` contém apenas três serviços analíticos e liga-os à rede **externa** do SeaweedFS existente.
 
 | Serviço / imagem validada | Função |
 |---|---|
@@ -228,7 +228,7 @@ O catálogo é configurado com `CATALOG_WAREHOUSE=s3://analytics/warehouse`, `CA
 
 ### 6.2 Spark e Apache Iceberg
 
-O ficheiro `src/analytics/spark-defaults.conf` define:
+O ficheiro `../../../src/analytics/spark-defaults.conf` define:
 
 - `spark.sql.catalog.energia` → `org.apache.iceberg.spark.SparkCatalog`;
 - `spark.sql.catalog.energia.type=rest` e URI `http://iceberg-rest:8181`;
@@ -240,7 +240,7 @@ O **Apache Iceberg** é um formato de tabela, não um motor de SQL ou um servido
 
 ### 6.3 Trino
 
-O ficheiro `src/analytics/trino/iceberg.properties` define `connector.name=iceberg` e `iceberg.catalog.type=rest`, apontando para o **mesmo catálogo REST** que o Spark. Também configura acesso S3 ao SeaweedFS. No Trino, a tabela aparece sob o catálogo `iceberg`; no Spark, o alias configurado é `energia`.
+O ficheiro `../../../src/analytics/trino/iceberg.properties` define `connector.name=iceberg` e `iceberg.catalog.type=rest`, apontando para o **mesmo catálogo REST** que o Spark. Também configura acesso S3 ao SeaweedFS. No Trino, a tabela aparece sob o catálogo `iceberg`; no Spark, o alias configurado é `energia`.
 
 | Operação | Nome totalmente qualificado |
 |---|---|
@@ -293,7 +293,7 @@ Executar o job **dentro do container Spark**:
 docker compose -p energia-analytics -f src\docker-compose-analytics.yml exec -T spark-iceberg spark-submit /opt/work/jobs/e_redes_to_iceberg.py
 ```
 
-O ficheiro `src/analytics/jobs/e_redes_to_iceberg.py` realiza os seguintes passos:
+O ficheiro `../../../src/analytics/jobs/e_redes_to_iceberg.py` realiza os seguintes passos:
 
 1. Lê `/opt/work/input/consumo_mensal_2021-2025.parquet`.
 2. Valida **16 680 linhas**, **278 municípios** e consumo total **227689752420.753 kWh**.
@@ -366,7 +366,7 @@ docker compose -p energia-analytics -f src\docker-compose-analytics.yml exec -T 
 docker compose -p energia-analytics -f src\docker-compose-analytics.yml exec -T trino trino --execute "SHOW CREATE TABLE iceberg.e_redes.consumo_mensal_2021_2025"
 ```
 
-Nas execuções de 12/12/2026, `SHOW CATALOGS` incluiu `iceberg` e `SHOW TABLES` devolveu `consumo_mensal_2021_2025`. Foram ainda executados, com sucesso, os **11 testes SQL** no ficheiro `src/analytics/sql/validate_e_redes.sql`:
+Nas execuções de 12/12/2026, `SHOW CATALOGS` incluiu `iceberg` e `SHOW TABLES` devolveu `consumo_mensal_2021_2025`. Foram ainda executados, com sucesso, os **11 testes SQL** no ficheiro `../../../src/analytics/sql/validate_e_redes.sql`:
 
 | Verificação SQL | Resultado observado |
 |---|---:|
@@ -410,7 +410,7 @@ O ficheiro SQL é para **Trino**, não para Microsoft SQL Server. Pode-se colar 
 type src\analytics\sql\validate_e_redes.sql | docker compose -p energia-analytics -f src\docker-compose-analytics.yml exec -T trino trino --file /dev/stdin
 ```
 
-**Execução confirmada em 12/12/2026:** os 11 testes SQL foram executados pelo CMD com código de saída `0`, utilizando o ficheiro existente em `src/analytics/sql/validate_e_redes.sql`:
+**Execução confirmada em 12/12/2026:** os 11 testes SQL foram executados pelo CMD com código de saída `0`, utilizando o ficheiro existente em `../../../src/analytics/sql/validate_e_redes.sql`:
 
 ```cmd
 docker compose -p energia-analytics -f src\docker-compose-analytics.yml exec -T trino trino --file /dev/stdin --output-format ALIGNED < src\analytics\sql\validate_e_redes.sql > documentacao\relatorio\03_validacao_trino_sql.txt 2>&1

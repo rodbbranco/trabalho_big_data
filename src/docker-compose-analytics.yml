@@ -1,6 +1,6 @@
 # Complemento independente do docker-compose.yml original. Reutiliza a rede do SeaweedFS.
-# CMD: set SEAWEEDFS_NETWORK=bigdata-teste-20261210-224510_default
-# CMD: docker compose -p energia-analytics -f src\docker-compose-analytics.yml up -d
+# CMD: set SEAWEEDFS_NETWORK=src_default
+# CMD: docker compose -p energy-analytics -f src\docker-compose-analytics.yml up -d
 services:
   iceberg-rest:
     image: apache/iceberg-rest-fixture:1.10.1

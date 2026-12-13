@@ -5,7 +5,7 @@
 ## Armazenamento e infraestrutura
 
 - SeaweedFS `energy-seaweedfs`: ativo; buckets `raw`, `curated`, `analytics` confirmados por AWS CLI.
-- Em `raw` e `curated`: diretórios `e-redes/`, `open_meteo/`, `pordata/`. Em `analytics`: `warehouse/`.
+- Em `raw` e `curated`: diretórios `e-redes/`, `open_meteo/`, `pordata`. Em `analytics`: `warehouse/`.
 - `energia-analytics-iceberg-rest-1`: saudável; `energia-analytics-trino-1`: saudável; Spark em execução.
 
 ## Apache Iceberg / Trino
