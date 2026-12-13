@@ -1,4 +1,4 @@
-# Guia de reprodução do projeto Big Data — estado em 12/12/2026
+# Guia de reprodução do projeto Big Data — estado verificado em 13/12/2026
 
 > Nota: este documento reúne os passos e encaminha para os guias específicos que contêm a lógica, os comandos e as validações. Não substitui os ficheiros `.py`, `.yml` ou `.sql` do repositório. As configurações e os nomes de projetos Docker dependem do ambiente de cada elemento.
 
@@ -7,7 +7,7 @@
 | Componente | Guia detalhado | Estado demonstrado no material fornecido |
 |---|---|---|
 | E-REDES RAW/CURATED | [`ingestao/e_redes.md`](ingestao/e_redes.md) e [`e_redes_iceberg_trino.md`](e_redes_iceberg_trino.md) | Ingestão e reconciliação verificadas |
-| PORDATA RAW/CURATED | [`ingestao/02_pordata.md`](ingestao/pordata.md) | Scripts e procedimentos detalhados; ver evidências disponíveis |
+| PORDATA RAW/CURATED | [`ingestao/pordata.md`](ingestao/pordata.md) | Scripts e procedimentos detalhados; ver evidências disponíveis |
 | Open-Meteo — centroides | [`ingestao/open_meteo/01_centroides.md`](ingestao/open_meteo/01_centroides.md) | CSV territorial no repositório |
 | Open-Meteo — API | [`ingestao/open_meteo/02_testes_api.md`](ingestao/open_meteo/02_testes_api.md) | Testes documentados |
 | Open-Meteo — RAW | [`ingestao/open_meteo/03_ingestao_open_meteo.md`](ingestao/open_meteo/03_ingestao_open_meteo.md) | Snapshot RAW com 1 390 pares JSON/meta disponível |
@@ -15,7 +15,7 @@
 | Open-Meteo — CURATED | [`ingestao/open_meteo/05_curated.md`](ingestao/open_meteo/05_curated.md) | 5 Parquet, 507 628 linhas, 0 problemas de qualidade (`relatorio/evidencia_open_meteo_curated.txt`, `evidencia_open_meteo_qualidade.json`) |
 | Spark → Iceberg → Trino | [`e_redes_iceberg_trino.md`](e_redes_iceberg_trino.md) | Tabela E-REDES e 11 testes Trino com sucesso |
 | Open-Meteo — Iceberg/Trino | [`ingestao/open_meteo/07_iceberg_trino.md`](ingestao/open_meteo/07_iceberg_trino.md) | `clima_diario` (507 628) e `clima_mensal` (16 680); 11 testes Trino (`relatorio/04_validacao_open_meteo_trino.txt`) |
-| Tabela integrada E-REDES + meteorologia + população | [`ingestao/open_meteo/07_iceberg_trino.md`](ingestao/open_meteo/07_iceberg_trino.md) (junção E-REDES × clima) | **Parcial**: junção E-REDES × Open-Meteo validada (16 680/16 680); falta a população |
+| Tabela integrada E-REDES + meteorologia + população | [`ingestao/open_meteo/07_iceberg_trino.md`](ingestao/open_meteo/07_iceberg_trino.md) (junção E-REDES × clima) | **Junção tripla validada no Trino em 13/12/2026**: 16 680 linhas, 0 sem clima e 0 sem população; a materialização persiste como trabalho futuro |
 | NoSQL/MongoDB | [`ingestao/open_meteo/06_mongodb.md`](ingestao/open_meteo/06_mongodb.md) | 1 390 documentos; escrita, leitura, agregação, geoespacial e explain (`relatorio/evidencia_mongodb.txt`) |
 
 ## 2. Preparação comum
@@ -114,6 +114,26 @@ python src\nosql\mongodb_demo.py > documentacao\relatorio\evidencia_mongodb.txt
 
 ## 7. Limitações e cuidados de entrega
 
-O MongoDB e a curated/Iceberg do Open-Meteo foram demonstrados a 12/12/2026 (evidências em `documentacao/relatorio`). Continua por materializar a tabela integrada das três fontes com a população PORDATA; não a marcar como concluída sem código, logs e consultas verificáveis.
+O MongoDB e a curated/Iceberg do Open-Meteo foram demonstrados a 12/12/2026 (evidências em `documentacao/relatorio`). A junção SQL das três fontes está validada (16 680 linhas, zero sem clima/população). **Não há ainda uma tabela Iceberg materializada com o resultado da junção**; esta é uma tarefa posterior e não um requisito obrigatório da Parte I.
 
 As evidências devem ser guardadas em `documentacao/relatorio`, distinguindo capturas de ecrã autênticas de transcrições textuais convertidas em imagens.
+
+## 8. Fecho da Parte I em 13/12/2026 — consultas adicionais
+
+Após carregar as três tabelas no mesmo catálogo, guardar as consultas adicionais de integração e repetir testes sem escrita:
+
+```cmd
+docker exec -i energia-analytics-trino-1 trino --file /dev/stdin --output-format ALIGNED < src\analytics\sql\validate_integracao_3_fontes.sql > documentacao\relatorio\06_validacao_integracao_3_fontes.txt 2>&1
+echo Codigo de saida: %ERRORLEVEL%
+```
+
+O teste de 13/12/2026 demonstrou 16 680 correspondências E-REDES × Open-Meteo × PORDATA e 0 faltas. O script acrescenta a validação de chaves, de cobertura por ano e a aplicação de consumo anual por habitante **sem multiplicar indevidamente a população por 12**.
+
+Para atualizar a evidência real do MongoDB depois da carga inicial:
+
+```cmd
+python src\nosql\mongodb_demo.py > documentacao\relatorio\evidencia_mongodb.txt 2>&1
+echo Codigo de saida: %ERRORLEVEL%
+```
+
+Este script altera dados de teste conforme descrito no guia NoSQL. Não incluir logs de conversas privadas no repositório.
