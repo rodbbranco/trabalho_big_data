@@ -151,20 +151,77 @@ A DGT fornece a CAOP 2025. O script que desenvolvemos lê a camada de município
 | PORDATA origem | Região / município × 5 anos | âmbito + zona | 310 linhas |
 | PORDATA municipal (pipeline) | Concelho × ano | concelho_cod + ano | 1 390 linhas validadas |
 
-### 2.6. Dicionário de dados harmonizado
+### 2.6. Dicionário de dados
 
-| Campo | Tipo / domínio | Definição e utilização |
+A chave territorial comum a todas as tabelas é `concelho_cod`: o código DTMN da CAOP, com 4 caracteres e zeros iniciais (por exemplo, `0101`). Os nomes (`concelho_nome`) servem só para apresentação.
+
+**iceberg.e_redes.consumo_mensal_2021_2025** — 16 680 linhas; chave `concelho_cod + ano + mes`; partição `ano`
+
+| Campo | Tipo | Descrição |
 | --- | --- | --- |
-| concelho_cod | VARCHAR(4) | Código DTMN com zeros iniciais; chave territorial comum. |
-| concelho_nome | Texto | Nome de apresentação, não utilizar isoladamente como chave técnica. |
-| distrito_cod, distrito_nome | Texto | Metadados do distrito usados pela E-REDES. |
-| ano, mes | Inteiro | Ano e mês civil para a referência E-REDES; mês não existe na PORDATA original. |
-| data | DATE | Data diária nos dados meteorológicos. |
-| consumo_kwh | DECIMAL(20,3) | Consumo faturado e agregado na E-REDES. |
-| populacao | Inteiro > 0 | Número de residentes no município/ano. |
-| temperature_2m_mean | FLOAT | Temperatura média diária, °C. |
-| precipitation_sum | FLOAT | Precipitação diária, mm. |
-| run_id / sha256 | Texto | Identificação da execução e integridade de conteúdo meteorológico. |
+| concelho_cod | VARCHAR(4) | Código DTMN do concelho. |
+| concelho_nome | VARCHAR | Nome do concelho segundo a E-REDES. |
+| distrito_cod, distrito_nome | VARCHAR | Distrito do concelho. |
+| ano, mes | INTEGER | Ano e mês civil da faturação. |
+| consumo_kwh | DECIMAL(20,3) | Energia ativa faturada no mês (kWh), somada para todos os níveis de tensão; exclui as categorias "OUTROS". |
+
+**iceberg.open_meteo.clima_diario** — 507 628 linhas; chave `concelho_cod + data`; partição `ano`
+
+| Campo | Tipo | Unidade | Descrição |
+| --- | --- | --- | --- |
+| concelho_cod, concelho_nome | VARCHAR | — | Concelho. |
+| data | DATE | — | Dia (fuso Europe/Lisbon). |
+| ano, mes | INTEGER | — | Derivados de `data`; `ano` vem da partição. |
+| temperature_2m_mean / _max / _min | DOUBLE | °C | Temperatura do ar a 2 m: média, máxima e mínima diárias. |
+| apparent_temperature_mean | DOUBLE | °C | Temperatura aparente média, com o efeito do vento e da humidade. |
+| relative_humidity_2m_mean | DOUBLE | % | Humidade relativa média. |
+| shortwave_radiation_sum | DOUBLE | MJ/m² | Radiação solar de onda curta acumulada no dia. |
+| cloud_cover_mean | DOUBLE | % | Nebulosidade média. |
+| wind_speed_10m_max | DOUBLE | km/h | Velocidade máxima do vento a 10 m. |
+| precipitation_sum | DOUBLE | mm | Precipitação acumulada. |
+| lat_celula, lon_celula | DOUBLE | graus WGS84 | Centro da célula ERA5 devolvida pela API. |
+| elevacao_m | DOUBLE | m | Altitude da célula. |
+| modelo | VARCHAR | — | Modelo de reanálise (`era5_seamless`). |
+| run_id, raw_sha256 | VARCHAR | — | Linhagem: execução da ingestão e hash do JSON de origem. |
+
+**iceberg.open_meteo.clima_mensal** — 16 680 linhas; chave `concelho_cod + ano + mes` (igual à E-REDES); partição `ano`
+
+| Campo | Tipo | Unidade | Descrição |
+| --- | --- | --- | --- |
+| n_dias | INTEGER | dias | Dias agregados no mês (28 a 31). |
+| temp_media_c, temp_max_media_c, temp_min_media_c | DOUBLE | °C | Médias mensais das temperaturas diárias média, máxima e mínima. |
+| temp_max_abs_c, temp_min_abs_c | DOUBLE | °C | Máxima e mínima absolutas do mês. |
+| temp_aparente_media_c | DOUBLE | °C | Média da temperatura aparente. |
+| humidade_media_pct, nebulosidade_media_pct | DOUBLE | % | Médias mensais. |
+| radiacao_total_mj_m2 | DOUBLE | MJ/m² | Radiação acumulada no mês. |
+| vento_max_kmh | DOUBLE | km/h | Maior rajada diária máxima do mês. |
+| precipitacao_total_mm | DOUBLE | mm | Precipitação acumulada no mês. |
+| graus_dia_aquecimento | DOUBLE | °C·dia | Soma de (18 − Tm) nos dias com Tm ≤ 15 °C (Eurostat). |
+| graus_dia_arrefecimento | DOUBLE | °C·dia | Soma de (Tm − 21) nos dias com Tm ≥ 24 °C (Eurostat). |
+| dias_max_30c, dias_geada | INTEGER | dias | Dias com máxima ≥ 30 °C e com mínima ≤ 0 °C. |
+| fonte | VARCHAR | — | Origem e licença (Open-Meteo, CC BY 4.0). |
+
+**iceberg.pordata.populacao_anual** — 1 390 linhas; chave `concelho_cod + ano`
+
+| Campo | Tipo | Descrição |
+| --- | --- | --- |
+| concelho_cod, concelho_nome | VARCHAR | Concelho; o código foi obtido por correspondência do nome com a tabela de centroides. |
+| ano | INTEGER | Ano de referência (2021–2025). |
+| populacao | INTEGER (> 0) | População residente estimada (INE/PORDATA). É um valor anual, por isso não deve ser somado ao longo dos meses. |
+
+**MongoDB energia.open_meteo_raw** — 1 390 documentos; `_id` = `concelho_cod + "_" + ano`
+
+| Campo | Tipo | Descrição |
+| --- | --- | --- |
+| _id | String | Chave natural, por exemplo `1106_2024`. |
+| concelho.cod, concelho.nome | String | Concelho. |
+| ano | Int | Ano da resposta. |
+| localizacao | GeoJSON Point | `[lon, lat]` da célula ERA5; índice 2dsphere. |
+| resposta | Documento | JSON devolvido pela API, sem alterações (`daily.time` e as nove listas diárias, `daily_units`, `elevation`…). |
+| linhagem | Documento | fonte, licença, modelo, run_id, ingested_at_utc, url, sha256, chave S3 de origem e coordenadas pedidas. |
+| carregado_em | Date | Data e hora da carga no MongoDB. |
+
+**Metadados técnicos:** cada JSON da zona raw do Open-Meteo tem um recibo `.meta.json` com run_id, data de ingestão, URL, modelo, variáveis, coordenadas, SHA-256, tamanho, número de dias e nulos. O snapshot partilhado tem um `MANIFEST.json` com o SHA-256 de cada ficheiro. Os relatórios de qualidade ficam em `s3://curated/open_meteo/_qualidade/`.
 
 <a id="sec-77"></a>
 
@@ -726,7 +783,7 @@ docker compose -p energia-analytics -f src/docker-compose-analytics.yml exec -T 
 | Parquet na zona curated | Comprovado para E-REDES, Open-Meteo e PORDATA | Logs e relatório de qualidade do Open-Meteo (EV-10, EV-11). A validação direta do Parquet PORDATA consta de EV-07. |
 | Tabela Apache Iceberg povoada | Comprovado | E-REDES (16 680), Open-Meteo diária (507 628) e mensal (16 680) e PORDATA anual (1 390). |
 | Sistema NoSQL com escrita/leitura | Comprovado | MongoDB 8.0; 1 390 documentos; 9 operações (EV-13). |
-| Dicionário e metadados | Parcialmente implementado | Documentação por fonte; JSON .meta e MANIFEST. |
+| Dicionário e metadados | Comprovado | Dicionário por tabela Iceberg e documento MongoDB (2.6); recibos .meta.json e MANIFEST.json com SHA-256. |
 | Particionamento/replicação/consistência | Discutido; replicação não demonstrada | Ano no Iceberg; snapshot, volume persistente; sem redundância. |
 | Reprodução, código e evidências | Implementado e documentado | Scripts, guias de execução e evidências de validação das três fontes, Iceberg, Trino e MongoDB. Reprodução integral em ambiente limpo por demonstrar. |
 | Integração das três fontes | Comprovada em SQL | Junção E-REDES × Open-Meteo × PORDATA validada no Trino, com 16 680 registos únicos e zero correspondências em falta (EV-14). Materialização prevista para a Parte II. |
@@ -812,7 +869,7 @@ Os caminhos são relativos à raiz do repositório. As ligações apontam para o
 | EV-03 | Log integral ausente do repositório | Log integral da escrita Spark e validação. |
 | EV-04 | [docs/evidencias/evidencia_e_redes_trino.txt](../evidencias/evidencia_e_redes_trino.txt) | Onze consultas Trino e resultados, código de saída zero. |
 | EV-05 | Listagem histórica ausente do repositório | Catálogos do Trino incluindo iceberg. |
-| EV-06 | Arquivo externo open_meteo_raw_v1.tar.gz / MANIFEST.json | 1 390 JSON + 1 390 recibos, verificáveis por SHA-256. |
+| EV-06 | [GitHub Release dados-open-meteo-v1](https://github.com/rodbbranco/trabalho_big_data/releases/tag/dados-open-meteo-v1): open_meteo_raw_v1.tar.gz / MANIFEST.json | 1 390 JSON + 1 390 recibos, verificáveis por SHA-256. |
 | EV-07 | [docs/ingestao/pordata/pordata.md](../ingestao/pordata/pordata.md)<br>[docs/evidencias/evidencia_pordata_curated.txt](../evidencias/evidencia_pordata_curated.txt)<br>[docs/evidencias/evidencia_pordata_trino.txt](../evidencias/evidencia_pordata_trino.txt) | Guia, log da execução completa, validação do Parquet e resultados das sete consultas Trino. |
 | EV-08 | [docs/ingestao/open_meteo](../ingestao/open_meteo) | Decisões, testes API, ingestão e snapshot meteorológico. |
 | EV-09 | [docs/evidencias/imagens](../evidencias/imagens) | Capturas complementares de Docker, Git, preparação e validações E-REDES; ver originais. |

@@ -4,7 +4,7 @@ Mostra: contagens, consulta por chave, consulta com projeção, escrita (insert/
 agregações e consulta geoespacial, e o plano de execução (uso de índices).
 
 Uso:
-    python src/nosql/mongodb_demo.py | tee documentacao/relatorio/evidencia_mongodb.txt
+    python src/nosql/mongodb_demo.py | tee docs/evidencias/evidencia_mongodb.txt
 """
 import os
 from datetime import datetime, timezone
