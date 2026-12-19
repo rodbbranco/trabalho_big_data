@@ -1,0 +1,40 @@
+{
+  "topic": "energia-consumo-eventos",
+  "key": "1312",
+  "value": "{\"event_id\":\"171b9ef7-276f-467c-b268-561da9db6b81\",\"run_id\":\"20261219T000011Z-d3269800\",\"concelho_cod\":\"1312\",\"concelho_nome\":\"Porto\",\"timestamp\":\"2026-12-19T00:00:11.722Z\",\"consumo_kwh\":250.755,\"origem\":\"simulacao\",\"tipo_evento\":\"leitura_consumo\"}",
+  "timestamp": 1797638411722,
+  "partition": 2,
+  "offset": 0
+}
+{
+  "topic": "energia-consumo-eventos",
+  "key": "1312",
+  "value": "{\"event_id\":\"6bffd263-3c0d-4ee8-902f-21b9bd905767\",\"run_id\":\"20261219T000011Z-d3269800\",\"concelho_cod\":\"1312\",\"concelho_nome\":\"Porto\",\"timestamp\":\"2026-12-19T00:00:12.323Z\",\"consumo_kwh\":130.791,\"origem\":\"simulacao\",\"tipo_evento\":\"leitura_consumo\"}",
+  "timestamp": 1797638412323,
+  "partition": 2,
+  "offset": 1
+}
+{
+  "topic": "energia-consumo-eventos",
+  "key": "1312",
+  "value": "{\"event_id\":\"3f751da5-c302-4c57-9fcf-3c906b8f1e5b\",\"run_id\":\"20261219T000011Z-d3269800\",\"concelho_cod\":\"1312\",\"concelho_nome\":\"Porto\",\"timestamp\":\"2026-12-19T00:00:12.924Z\",\"consumo_kwh\":266.968,\"origem\":\"simulacao\",\"tipo_evento\":\"leitura_consumo\"}",
+  "timestamp": 1797638412924,
+  "partition": 2,
+  "offset": 2
+}
+{
+  "topic": "energia-consumo-eventos",
+  "key": "1312",
+  "value": "{\"event_id\":\"e22a7c55-7f91-4143-8a4b-75170ead2e98\",\"run_id\":\"20261219T000011Z-d3269800\",\"concelho_cod\":\"1312\",\"concelho_nome\":\"Porto\",\"timestamp\":\"2026-12-19T00:00:13.525Z\",\"consumo_kwh\":319.162,\"origem\":\"simulacao\",\"tipo_evento\":\"leitura_consumo\"}",
+  "timestamp": 1797638413525,
+  "partition": 2,
+  "offset": 3
+}
+{
+  "topic": "energia-consumo-eventos",
+  "key": "0603",
+  "value": "{\"event_id\":\"62a2cbf5-ca53-45e5-8554-12ce226d8718\",\"run_id\":\"20261219T000011Z-d3269800\",\"concelho_cod\":\"0603\",\"concelho_nome\":\"Coimbra\",\"timestamp\":\"2026-12-19T00:00:11.922Z\",\"consumo_kwh\":253.547,\"origem\":\"simulacao\",\"tipo_evento\":\"leitura_consumo\"}",
+  "timestamp": 1797638411922,
+  "partition": 0,
+  "offset": 0
+}

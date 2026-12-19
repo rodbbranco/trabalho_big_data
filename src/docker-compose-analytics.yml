@@ -34,6 +34,7 @@ services:
       - ./analytics/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
       - ./analytics/jobs:/opt/work/jobs:ro
       - ./analytics/input:/opt/work/input:ro
+      - streaming_checkpoints:/opt/work/checkpoints
     networks: [seaweed_network]
     restart: unless-stopped
     depends_on: [iceberg-rest]
@@ -55,3 +56,4 @@ networks:
 
 volumes:
   iceberg_catalog:
+  streaming_checkpoints:
