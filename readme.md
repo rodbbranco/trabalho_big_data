@@ -247,7 +247,7 @@ docker exec -it energy-superset superset fab create-admin
 docker exec energy-superset superset init
 ~~~
 
-Em http://127.0.0.1:8088 importar o [ZIP](src/analytics/superset/dashboard_energia_portugal_2021_2025.zip) em Dashboards. Confirmar a ligação Trino descrita no [guia de instalação](documentacao/parte_II/08_superset_instalacao.md). Evitar substituir objetos existentes sem cópia. Alternar entre 2025 e 2021 e aplicar o filtro. Devem variar os gráficos 2, 5 e 6. Manter as duas séries históricas e a simulação independentes. Ver [importação](documentacao/parte_II/10_superset_importacao_validacao.md) e [métricas](documentacao/parte_II/11_dashboard_superset_6_graficos.md).
+Em http://127.0.0.1:8088 abrir Dashboards e importar primeiro [dashboard_historico.zip](src/analytics/superset/dashboard_historico.zip) e depois [dashboard_streaming.zip](src/analytics/superset/dashboard_streaming.zip), sem selecionar a substituição de objetos. O ZIP original de seis gráficos é uma referência de auditoria. Para reproduzir a entrega bastam os dois novos ZIPs. Ver [aceitação técnica](documentacao/parte_II/16_aceitacao_tecnica.md). Confirmar a ligação Trino descrita no [guia de instalação](documentacao/parte_II/08_superset_instalacao.md). Evitar substituir objetos existentes sem cópia. Alternar entre 2025 e 2021 e aplicar o filtro. Devem variar os gráficos 2, 5 e 6. Manter as duas séries históricas e a simulação independentes. Ver [importação](documentacao/parte_II/10_superset_importacao_validacao.md) e [métricas](documentacao/parte_II/11_dashboard_superset_6_graficos.md).
 
 ### 5. Desempenho e evidências
 

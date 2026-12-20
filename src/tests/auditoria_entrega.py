@@ -74,6 +74,17 @@ def main():
         for folder,n in (("charts",6),("datasets",6),("dashboards",1),("databases",1)):
             check(sum(f"/{folder}/" in p and p.endswith(".yaml") for p in z.namelist()) == n, folder)
     print("Dashboard SHA256", hashlib.sha256(archive.read_bytes()).hexdigest())
+
+    # Verify both delivery archives against their tested exports.
+    for filename, expected in {
+        "dashboard_historico.zip": "a14f3fb0ebd03a51b50adc35fe006919cecff466ebe2fcef35cb00319e61f7e6",
+        "dashboard_streaming.zip": "cc8b5ff5a5efd195770d8a879047eb41220f230506c21cd1d59f10e38ce0d59d",
+    }.items():
+        dashboard = archive.with_name(filename)
+        check(hashlib.sha256(dashboard.read_bytes()).hexdigest() == expected, filename)
+        with zipfile.ZipFile(dashboard) as split:
+            check(split.testzip() is None, filename)
+        print("Dashboard OK", filename)
     print("OFFLINE REFERENCE CHECKS OK")
 
 
