@@ -1,0 +1,56 @@
+2026-12-20T11:50:55 Persistencia v2 | Revisao 6f9579d
+2026-12-20T11:50:55 Trino: Gold, municipios, dimensao, distritos, linhas streaming, municipios streaming, eventos, kWh Gold, kWh streaming
+2026-12-20T11:50:55 A verificar energy-seaweedfs
+2026-12-20T11:50:55 energy-seaweedfs OK
+2026-12-20T11:50:55 A verificar energia-analytics-iceberg-rest-1
+2026-12-20T11:50:55 energia-analytics-iceberg-rest-1 OK
+2026-12-20T11:50:55 A verificar energia-analytics-trino-1
+2026-12-20T11:50:56 energia-analytics-trino-1 ['16680', '278', '278', '18', '6', '3', '24', '227689752420.753', '6184.086']
+2026-12-20T11:50:56 A verificar energy-redpanda
+2026-12-20T11:50:57 energy-redpanda energia-consumo-eventos
+2026-12-20T11:50:57 A verificar energia-analytics-spark-iceberg-1
+2026-12-20T11:50:57 energia-analytics-spark-iceberg-1 3
+2026-12-20T11:50:57 A verificar energy-mongodb
+2026-12-20T11:50:57 energy-mongodb OK
+2026-12-20T11:50:57 A verificar energy-superset-db
+2026-12-20T11:50:57 energy-superset-db [['1', 't'], ['3', 'f'], ['4', 'f']]
+2026-12-20T11:50:57 A verificar energy-superset
+2026-12-20T11:50:57 energy-superset OK
+2026-12-20T11:50:57 MongoDB: usar a conta atual no pedido interativo.
+2026-12-20T11:51:09 MongoDB autenticado, 1390 documentos.
+2026-12-20T11:51:09 PRE-CHECK OK
+2026-12-20T11:51:19 Reinicio: energy-seaweedfs
+2026-12-20T11:51:48 energy-seaweedfs pronto 2026-12-20T11:51:30.563286989Z
+2026-12-20T11:51:48 Reinicio: energia-analytics-iceberg-rest-1
+2026-12-20T11:51:55 energia-analytics-iceberg-rest-1 pronto 2026-12-20T11:51:49.548329109Z
+2026-12-20T11:51:55 Reinicio: energia-analytics-trino-1
+2026-12-20T11:52:20 energia-analytics-trino-1 pronto 2026-12-20T11:51:56.012287311Z
+2026-12-20T11:52:20 Reinicio: energy-redpanda
+2026-12-20T11:52:27 energy-redpanda pronto 2026-12-20T11:52:21.922526055Z
+2026-12-20T11:52:27 Reinicio: energia-analytics-spark-iceberg-1
+2026-12-20T11:53:28 energia-analytics-spark-iceberg-1 pronto 2026-12-20T11:53:28.131680641Z
+2026-12-20T11:53:28 Reinicio: energy-mongodb
+2026-12-20T11:53:39 energy-mongodb pronto 2026-12-20T11:53:29.102919897Z
+2026-12-20T11:53:39 Reinicio: energy-superset-db
+2026-12-20T11:53:50 energy-superset-db pronto 2026-12-20T11:53:39.952722789Z
+2026-12-20T11:53:50 Reinicio: energy-superset
+2026-12-20T11:55:22 energy-superset pronto 2026-12-20T11:54:51.164059181Z
+2026-12-20T11:55:22 A verificar energy-seaweedfs
+2026-12-20T11:55:22 energy-seaweedfs OK
+2026-12-20T11:55:22 A verificar energia-analytics-iceberg-rest-1
+2026-12-20T11:55:22 energia-analytics-iceberg-rest-1 OK
+2026-12-20T11:55:22 A verificar energia-analytics-trino-1
+2026-12-20T11:55:23 energia-analytics-trino-1 ['16680', '278', '278', '18', '6', '3', '24', '227689752420.753', '6184.086']
+2026-12-20T11:55:23 A verificar energy-redpanda
+2026-12-20T11:55:23 energy-redpanda energia-consumo-eventos
+2026-12-20T11:55:23 A verificar energia-analytics-spark-iceberg-1
+2026-12-20T11:55:24 energia-analytics-spark-iceberg-1 3
+2026-12-20T11:55:24 A verificar energy-mongodb
+2026-12-20T11:55:24 energy-mongodb OK
+2026-12-20T11:55:24 A verificar energy-superset-db
+2026-12-20T11:55:24 energy-superset-db [['1', 't'], ['3', 'f'], ['4', 'f']]
+2026-12-20T11:55:24 A verificar energy-superset
+2026-12-20T11:55:24 energy-superset OK
+2026-12-20T11:55:24 MongoDB: usar a conta atual no pedido interativo.
+2026-12-20T11:55:53 MongoDB autenticado, 1390 documentos.
+2026-12-20T11:55:53 PERSISTENCIA OK - indicadores comparados apos reinicio sequencial
