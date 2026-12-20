@@ -1,0 +1,21 @@
+docker exec -i energia-analytics-trino-1 trino --output-format ALIGNED < src\analytics\sql\validar_dashboard_gold.sql
+ ano  | linhas | chaves | municipios | distritos | sem_distrito | meses_invalidos | clima_incompleto | consumos_invalidos
+------+--------+--------+------------+-----------+--------------+-----------------+------------------+--------------------
+ 2021 |   3336 |   3336 |        278 |        18 |            0 |               0 |                0 |                  0
+ 2022 |   3336 |   3336 |        278 |        18 |            0 |               0 |                0 |                  0
+ 2023 |   3336 |   3336 |        278 |        18 |            0 |               0 |                0 |                  0
+ 2024 |   3336 |   3336 |        278 |        18 |            0 |               0 |                0 |                  0
+ 2025 |   3336 |   3336 |        278 |        18 |            0 |               0 |                0 |                  0
+(5 rows)
+ ano | concelho_cod | linhas | meses | populacoes | valores_populacao
+-----+--------------+--------+-------+------------+-------------------
+(0 rows)
+ origem | dimensao | nome_origem | nome_dimensao
+--------+----------+-------------+---------------
+(0 rows)
+ janela_inicio_utc | concelho_cod | linhas
+-------------------+--------------+--------
+(0 rows)
+
+echo Codigo Trino: %ERRORLEVEL%
+Codigo Trino: 0
