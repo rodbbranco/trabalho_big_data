@@ -1,6 +1,8 @@
-# Parte II — Spark/Kafka: verificação de integração
+# 04 — Spark/Kafka: verificação de integração
 
 **Estado:** validado no ambiente do grupo em 19/12/2026, com código de saída `0` e 12 eventos corretamente lidos.
+
+> Executar os blocos CMD pela ordem indicada, na mesma janela. Os novos logs ficam em `%TEMP%` com um prefixo de teste. Arquivar os resultados revistos com nomes únicos em `documentacao/parte_II/evidencias/`. As datas nos nomes indicam a execução de referência.
 
 ## Contexto e objetivo
 
@@ -24,18 +26,18 @@ O script:
 
 ## Comandos Windows CMD
 
-Executar na raiz do repositório, após descarregar o script para Downloads:
+Executar na raiz do repositório:
 
 ```cmd
-copy "%USERPROFILE%\Downloads\spark_kafka_smoke.py" "src\analytics\jobs\spark_kafka_smoke.py"
+set "TESTE_BD=bd_%RANDOM%_%RANDOM%"
 
 docker exec energia-analytics-spark-iceberg-1 ls -l /opt/work/jobs/spark_kafka_smoke.py
 
-docker exec energia-analytics-spark-iceberg-1 spark-submit --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.5 /opt/work/jobs/spark_kafka_smoke.py > documentacao\parte_II\evidencias\05_spark_kafka_smoke_20261219.txt 2>&1
+docker exec energia-analytics-spark-iceberg-1 spark-submit --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.5 /opt/work/jobs/spark_kafka_smoke.py > "%TEMP%\%TESTE_BD%_05_spark_kafka_smoke_20261219.txt" 2>&1
 
 echo Codigo Spark Kafka: %ERRORLEVEL%
 
-findstr /C:"KAFKA CONNECTOR:" /C:"KAFKA SNAPSHOT:" /C:"KAFKA PARTITION:" /C:"SPARK KAFKA SMOKE:" /C:"Exception" /C:"ERROR" documentacao\parte_II\evidencias\05_spark_kafka_smoke_20261219.txt
+findstr /C:"KAFKA CONNECTOR:" /C:"KAFKA SNAPSHOT:" /C:"KAFKA PARTITION:" /C:"SPARK KAFKA SMOKE:" /C:"Exception" /C:"ERROR" "%TEMP%\%TESTE_BD%_05_spark_kafka_smoke_20261219.txt"
 ```
 
 ## Resultados esperados (confirmados na execução de 19/12/2026)
@@ -55,9 +57,9 @@ Se houver mais mensagens válidas no tópico, o total poderá ser superior a 12.
 - `TimeoutException`, `UnknownHostException`: verificar broker `energy-redpanda:9092` e rede Docker.
 - Erro JSON: rever o contrato de eventos efetivamente publicado, sem substituir dados oficiais.
 
-## Próxima fase
+## Continuação
 
-Após este smoke test, implementar leitura contínua com `readStream`, watermark de tempo de evento, agregação por janela e persistência num destino SeaweedFS com checkpoint dedicado. Separar explicitamente eventos sintéticos das fontes oficiais.
+Consultar os testes com `readStream` no guia 05 e a persistência incremental com checkpoint no guia 06.
 
 ## Proveniência / assistência de IA
 
@@ -70,5 +72,5 @@ Script e orientações redigidos com assistência do ChatGPT; a execução, vali
 - **Comando:** `docker exec energia-analytics-spark-iceberg-1 spark-submit --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.5 /opt/work/jobs/spark_kafka_smoke.py`.
 - **Resultado:** exit code 0; conector funcional; 12 eventos sintéticos válidos; 0 inválidos; partições 0/1/2 com 4 eventos cada; `SPARK KAFKA SMOKE: SUCCESS`.
 - **Evidência:** `documentacao/parte_II/evidencias/05_spark_kafka_smoke_20261219.txt`.
-- **Limite deste teste:** foi uma **leitura batch** através de Spark; o `readStream`, watermark e janelas temporais ainda serão validados no próximo passo.
+- **Limite deste teste:** foi uma **leitura batch** através de Spark; o `readStream`, watermark e janelas temporais foram avaliados separadamente nos guias 05 e 06.
 - **IA:** assistência ChatGPT na preparação do código e instruções; execução e contagens confirmadas pelo output apresentado pelo grupo.

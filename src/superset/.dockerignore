@@ -1,0 +1,4 @@
+# Secrets and local build artifacts must never enter the Docker build context.
+.env
+__pycache__/
+*.pyc

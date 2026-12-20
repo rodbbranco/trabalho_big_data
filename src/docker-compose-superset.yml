@@ -1,0 +1,50 @@
+# Superset environment for the Big Data Part II laboratory.
+# Deploy separately from the existing SeaweedFS, Spark, Trino, and Redpanda stacks.
+services:
+  superset-db:
+    image: postgres:17.6
+    container_name: energy-superset-db
+    environment:
+      POSTGRES_DB: superset
+      POSTGRES_USER: superset
+      POSTGRES_PASSWORD: ${SUPERSET_META_PASSWORD:?Generate src/superset/.env first}
+    volumes:
+      - superset_metadata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U superset -d superset"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+    networks:
+      - superset_internal
+
+  superset:
+    build:
+      context: ./superset
+      dockerfile: Dockerfile
+    container_name: energy-superset
+    environment:
+      SUPERSET_CONFIG_PATH: /app/pythonpath/superset_config.py
+      SUPERSET_SECRET_KEY: ${SUPERSET_SECRET_KEY:?Generate src/superset/.env first}
+      SUPERSET_META_PASSWORD: ${SUPERSET_META_PASSWORD:?Generate src/superset/.env first}
+    volumes:
+      - ./superset/superset_config.py:/app/pythonpath/superset_config.py:ro
+    ports:
+      - "127.0.0.1:8088:8088"
+    depends_on:
+      superset-db:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - superset_internal
+      - trino_network
+
+volumes:
+  superset_metadata:
+
+networks:
+  superset_internal:
+  trino_network:
+    external: true
+    name: ${SEAWEEDFS_NETWORK:?Specify the existing external Docker network}

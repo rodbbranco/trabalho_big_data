@@ -1,8 +1,8 @@
-# Parte II — CP5 | Structured Streaming com persistência Gold em Iceberg
+# 06 — CP5 | Structured Streaming com persistência Gold em Iceberg
 
-**Projeto:** Consumo de energia elétrica em Portugal (2021–2025)  
-**Branch de desenvolvimento:** `20261218_V2`  
-**Data dos testes:** 19/12/2026 (UTC)  
+**Projeto:** Consumo de energia elétrica em Portugal (2021–2025)
+**Branch de desenvolvimento:** `20261218_V2`
+**Data dos testes:** 19/12/2026 (UTC)
 **Estado:** Implementação testada no ambiente local; produtor, Kafka, Structured Streaming, Iceberg e Trino validados.
 
 ## 1. Objetivo e âmbito
@@ -31,7 +31,7 @@ A tabela de destino no Spark é `energia.analytics.consumo_streaming_janela_1m`,
 | Volume Docker persistente | `energia-analytics_streaming_checkpoints` montado **RW** em `/opt/work/checkpoints` |
 | Pasta com jobs Spark | `/opt/work/jobs` montada **read-only**, deliberadamente |
 
-**Organização dos ficheiros:** código-fonte por funcionalidade, sem `src/parte_II/`:
+**Organização dos ficheiros:** código-fonte por funcionalidade, sob `src/`:
 
 - `src/streaming/producer_energia.py`
 - `src/streaming/requirements-producer.txt`
@@ -125,7 +125,7 @@ STRUCTURED STREAMING GOLD: SUCCESS
 
 A segunda execução consumiu 12 eventos adicionais e acrescentou três combinações município/janela, passando de 3 para 6 linhas e de 12 para 24 eventos. O total em kWh duplicou exatamente devido à seed padrão do gerador, conforme explicado acima.
 
-Evidências: `11_produtor_incremental_20261219.txt`, `12_streaming_incremental_20261219.txt`. A consulta Trino final foi observada no terminal; recomenda-se guardar também a saída num ficheiro de evidência.
+Evidências: `11_produtor_incremental_20261219.txt`, `12_streaming_incremental_20261219.txt`. O inventário do grupo inclui `13_streaming_incremental_trino_20261219.txt`.
 
 ## 6. Problemas encontrados e correções
 
@@ -141,7 +141,7 @@ As tentativas falhadas fazem parte do registo de desenvolvimento; não devem ser
 
 ## 7. Comandos de validação reproduzíveis (CMD, Windows)
 
-### 7.1. Confirmar os montagens e permissão
+### 7.1. Confirmar os volumes e a permissão de escrita
 
 ```cmd
 docker inspect energia-analytics-spark-iceberg-1 --format "{{range .Mounts}}{{println .Destination .RW .Name}}{{end}}"
@@ -164,10 +164,10 @@ docker exec energia-analytics-trino-1 trino --execute "SELECT COUNT(*) AS linhas
 
 ## 8. Limitações e próximos passos
 
-- Validar o estado final por município e por janela através de SQL, incluindo unicidade da chave `(janela_inicio_utc, concelho_cod)`.
-- Guardar evidência SQL do estado após 24 eventos.
+- O guia 07 regista a verificação de unicidade após os 24 eventos. Repetir a consulta de duplicados após cada novo ensaio.
+
 - Separar/quarentenar eventos inválidos e contabilizar entradas rejeitadas, se requerido para o conjunto de testes de qualidade.
-- Criar consultas analíticas sobre Gold batch e streaming e o dashboard Superset.
+- Consultar os guias 07 a 11 para as consultas analíticas e o dashboard publicado.
 - Executar benchmark do pipeline batch com volumes controlados, documentar tempos e recursos.
 - Rever Docker Compose, variáveis de ambiente, README, política de retenção e privacidade, e preparar relatório final.
 

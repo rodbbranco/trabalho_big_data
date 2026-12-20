@@ -1,6 +1,8 @@
-# Parte II — Atividade 4, etapa 1: Streaming por janela temporal (teste sem escrita)
+# 05 — Atividade 4, etapa 1: Streaming por janela temporal (teste sem escrita)
 
-**Estado:** código preparado; **ainda não executado** no ambiente Docker do grupo. Os resultados só devem ser assinalados como confirmados após inspeção do log real.
+O grupo registou 12 eventos, três agregados e a mensagem `STRUCTURED STREAMING SMOKE: SUCCESS` em 19/12/2026. Consultar a secção 5.2 do [guia 06](06_structured_streaming_gold.md).
+
+> Executar os blocos CMD pela ordem indicada, na mesma janela. Os novos logs ficam em `%TEMP%` com um prefixo de teste. Arquivar os resultados revistos com nomes únicos em `documentacao/parte_II/evidencias/`. As datas nos nomes indicam a execução de referência.
 
 ## Contexto validado anteriormente
 
@@ -18,7 +20,7 @@
 
 1. `spark.readStream.format("kafka")` subscreve o tópico, começando nos primeiros offsets **apenas na primeira execução deste checkpoint**.
 2. O payload JSON tem esquema explícito, e o campo `timestamp` (UTC, com milissegundos e `Z`) é convertido para tempo de evento `event_time`.
-3. O teste filtra as mensagens com campos obrigatórios inválidos, consumo negativo, origem diferente de `simulacao` ou chave Kafka inconsistente. **Este teste não inclui contabilização e quarentena de rejeitados**; isso será desenvolvido antes da versão persistida.
+3. O teste filtra as mensagens com campos obrigatórios inválidos, consumo negativo, origem diferente de `simulacao` ou chave Kafka inconsistente. **Este teste não inclui contabilização e quarentena de rejeitados**. A versão persistida também filtra rejeitados sem quarentena.
 4. `withWatermark("event_time", "2 minutes")` define tolerância a eventos atrasados.
 5. `window("event_time", "1 minute")` define uma janela **tumbling** de 1 minuto, agrupada por código/nome de município.
 6. Calculam-se número de eventos, consumo total (kWh) e consumo médio (kWh) por município/janela.
@@ -29,24 +31,23 @@
 
 ## Checkpoint do teste
 
-`/tmp/energia-streaming-checkpoints/janelas-smoke-v1`, dentro do container Spark. Esta localização é **temporária** e só serve para o teste de consola. Não apagar nem reutilizar o mesmo caminho para jobs definitivos. Na segunda execução com o mesmo checkpoint, os 12 eventos já processados **não devem reaparecer**. Não é preciso reiniciar o container. A versão de produção/laboratório persistido terá um checkpoint durável e separado.
+`/tmp/energia-streaming-checkpoints/janelas-smoke-v1`, dentro do container Spark. Esta localização é **temporária** e só serve para o teste de consola. Não apagar nem reutilizar o mesmo caminho para jobs definitivos. Na segunda execução com o mesmo checkpoint, os 12 eventos já processados **não devem reaparecer**. Não é preciso reiniciar o container. A versão persistida utiliza um checkpoint durável e separado.
 
 ## Comandos no CMD, na raiz do repositório
 
-Depois de descarregar os ficheiros:
+Confirmar o acesso ao job montado no Spark.
 
 ```cmd
-copy "%USERPROFILE%\Downloads\energia_streaming_janelas_smoke.py" "src\analytics\jobs\energia_streaming_janelas_smoke.py"
-copy "%USERPROFILE%\Downloads\05_structured_streaming_janelas_smoke.md" "documentacao\parte_II\05_structured_streaming_janelas_smoke.md"
+set "TESTE_BD=bd_%RANDOM%_%RANDOM%"
 docker exec energia-analytics-spark-iceberg-1 ls -l /opt/work/jobs/energia_streaming_janelas_smoke.py
 ```
 
 Executar o job **uma vez**:
 
 ```cmd
-docker exec energia-analytics-spark-iceberg-1 spark-submit --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.5 /opt/work/jobs/energia_streaming_janelas_smoke.py > documentacao\parte_II\evidencias\06_structured_streaming_janelas_20261219.txt 2>&1
+docker exec energia-analytics-spark-iceberg-1 spark-submit --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.5 /opt/work/jobs/energia_streaming_janelas_smoke.py > "%TEMP%\%TESTE_BD%_06_structured_streaming_janelas_20261219.txt" 2>&1
 echo Codigo Structured Streaming: %ERRORLEVEL%
-findstr /C:"STREAM START:" /C:"STREAM MICRO-BATCH:" /C:"STREAM WINDOW:" /C:"STREAM PROGRESS:" /C:"STRUCTURED STREAMING SMOKE:" /C:"Traceback" /C:"Exception" documentacao\parte_II\evidencias\06_structured_streaming_janelas_20261219.txt
+findstr /C:"STREAM START:" /C:"STREAM MICRO-BATCH:" /C:"STREAM WINDOW:" /C:"STREAM PROGRESS:" /C:"STRUCTURED STREAMING SMOKE:" /C:"Traceback" /C:"Exception" "%TEMP%\%TESTE_BD%_06_structured_streaming_janelas_20261219.txt"
 ```
 
 ## Critérios de validação
@@ -66,10 +67,6 @@ findstr /C:"STREAM START:" /C:"STREAM MICRO-BATCH:" /C:"STREAM WINDOW:" /C:"STRE
 - `window_rows=0` numa segunda execução: esperado caso não existam novas mensagens e o checkpoint já tenha registado os offsets.
 - Estado do checkpoint: evitar apagar ficheiros ou volumes para repetir testes; documentar novas execuções e usar um caminho de checkpoint novo apenas se houver necessidade justificada.
 
-## Próxima etapa
+## Persistência e assistência de IA
 
-Converter este protótipo numa aplicação que persiste os agregados no **SeaweedFS** (Parquet/Iceberg), com checkpoint persistente, validação de rejeitados, idempotência e consulta independente no Trino. Não usar append simples para gravar atualizações de janelas sem discutir duplicações e possíveis reexecuções.
-
-## Utilização de IA
-
-Código e documentação criados com assistência de ChatGPT. O conteúdo é uma proposta técnica; não se afirmam testes Spark, contagens de saída ou resultados de execução até serem confirmados no ambiente real do grupo.
+O guia 06 descreve a escrita incremental e a leitura pelo Trino. O grupo executou os testes. O código e a documentação foram preparados com assistência de ChatGPT.

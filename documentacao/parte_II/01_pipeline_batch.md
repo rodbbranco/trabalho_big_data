@@ -1,4 +1,6 @@
-# Parte II — Atividade 1: pipeline batch PySpark e tabela Gold
+# 01 — Atividade 1: pipeline batch PySpark e tabela Gold
+
+> Executar os blocos CMD pela ordem indicada, na mesma janela. Os novos logs ficam em `%TEMP%` com um prefixo de teste. Arquivar os resultados revistos com nomes únicos em `documentacao/parte_II/evidencias/`. As datas nos nomes indicam a execução de referência.
 
 ## Objetivo
 
@@ -13,7 +15,7 @@ Integrar os dados de energia elétrica E-REDES, clima Open-Meteo e população P
 
 `src/analytics/jobs/energia_gold.py`
 
-**Porque se encontra nesta pasta:** o Compose atual monta `./analytics/jobs` do anfitrião em `/opt/work/jobs` dentro do container Spark, em modo de leitura. As pastas `src/parte_II/batch` criadas no CMD não estão montadas no container. Usar a pasta de jobs existente evita alterar o Compose e recriar serviços da Parte I.
+O Compose monta `src/analytics/jobs` em `/opt/work/jobs` em modo de leitura. O job utiliza esse caminho no Spark.
 
 ## Fontes Iceberg
 
@@ -57,17 +59,18 @@ A tabela é particionada por `ano`, usa Iceberg v2 e Parquet com ZSTD. O script 
 Estar na raiz do repositório, na branch `20261218_V2`.
 
 ```cmd
-cd /d "C:\Users\kk31\Desktop\IPSantarém\MIA\BD\TP\Trabalho_BD"
+set "TESTE_BD=bd_%RANDOM%_%RANDOM%"
+REM Executar na raiz do repositorio Trabalho_BD.
 git status -sb
 ```
 
-Depois de copiar `energia_gold.py` para `src\analytics\jobs\`:
+Com `energia_gold.py` em `src\analytics\jobs\`:
 
 ```cmd
 docker exec energia-analytics-spark-iceberg-1 ls -l /opt/work/jobs/energia_gold.py
-docker exec energia-analytics-spark-iceberg-1 spark-submit /opt/work/jobs/energia_gold.py > documentacao\parte_II\evidencias\01_batch_gold_20261218.txt 2>&1
+docker exec energia-analytics-spark-iceberg-1 spark-submit /opt/work/jobs/energia_gold.py > "%TEMP%\%TESTE_BD%_01_batch_gold_20261218.txt" 2>&1
 echo Codigo Batch Gold: %ERRORLEVEL%
-findstr /C:"QUALITY " /C:"GOLD VALIDATION" /C:"GOLD CREATED" /C:"SUCCESS" /C:"Traceback" /C:"Exception" documentacao\parte_II\evidencias\01_batch_gold_20261218.txt
+findstr /C:"QUALITY " /C:"GOLD VALIDATION" /C:"GOLD CREATED" /C:"SUCCESS" /C:"Traceback" /C:"Exception" "%TEMP%\%TESTE_BD%_01_batch_gold_20261218.txt"
 ```
 
 Quando o código de saída for 0, confirmar leitura no Trino:
@@ -87,13 +90,12 @@ Guardar `documentacao/parte_II/evidencias/01_batch_gold_20261218.txt`, que cont�
 - [x] Job executado no Spark do grupo com código de saída 0; `PART II BATCH GOLD: SUCCESS`.
 - [x] Trino confirmou a tabela Gold: 16 680 linhas, 278 municípios, clima e população completos, indicador per capita completo e variação homóloga disponível para 2022–2025.
 - [x] Evidência do job guardada em `documentacao/parte_II/evidencias/01_batch_gold_20261218.txt`; plano `explain()` encontrado entre as linhas 1231 e 1391.
-- [ ] Guardar a consulta de validação independente do Trino em ficheiro de evidência (passo seguinte).
-- [ ] Commit efetuado na branch `20261218_V2` após testes.
+- [x] Ficheiro de evidência Trino identificado no inventário do grupo, `02_validacao_gold_trino_20261218.txt`.
+- Consultar o histórico da branch para identificar o commit correspondente.
 
 ## Declaração de IA e validação
 
-Ferramenta de apoio: ChatGPT (OpenAI). Finalidade: preparação do script PySpark, desenho das regras de qualidade, revisão e documentação dos passos. Componentes afetados: `energia_gold.py` e este documento. O código foi executado no Spark real do grupo com exit code 0; as contagens, as métricas, as validações e o plano de execução foram confirmados a partir dos outputs do CMD. A consulta SQL independente no Trino também foi executada. Registar o SQL e respetivo output num ficheiro de evidência antes da entrega. Registar erros encontrados, correções e resultados reais no diário do projeto.
-
+Ferramenta de apoio: ChatGPT (OpenAI). Finalidade: preparação do script PySpark, desenho das regras de qualidade, revisão e documentação dos passos. Componentes afetados: `energia_gold.py` e este documento. O código foi executado no Spark real do grupo com exit code 0; as contagens, as métricas, as validações e o plano de execução foram confirmados a partir dos outputs do CMD. A consulta SQL independente no Trino também foi executada. Registar erros encontrados, correções e resultados reais no diário do projeto.
 
 ## Registo cronológico — validação efetiva em 18/12/2026
 
@@ -142,9 +144,3 @@ No excerto recebido, o plano contém dois operadores `BroadcastHashJoin LeftOute
 - `documentacao/parte_II/01_pipeline_batch.md`: documentação de requisitos, decisões, comandos, resultados e validações; atualizar este ficheiro com o presente registo.
 - `documentacao/parte_II/evidencias/01_batch_gold_20261218.txt`: log da execução real, não um log simulado.
 - Na consulta ao Trino, os valores observados coincidiram com os esperados; não foi necessária correção de código nesta iteração.
-
-### Antes de encerrar a atividade
-
-1. Guardar o resultado da consulta Trino num ficheiro `02_validacao_gold_trino_20261218.txt`.
-2. Verificar os ficheiros não versionados com `git status --short --untracked-files=all`.
-3. Fazer staging apenas dos ficheiros relevantes depois de os conferir, e efetuar commit na branch `20261218_V2`.
