@@ -26,7 +26,9 @@ from pymongo import ASCENDING, GEOSPHERE, MongoClient, ReplaceOne
 
 BUCKET = "raw"
 PREFIXO = "open_meteo/daily/"
-MONGO_URI = os.getenv("MONGO_URI", "mongodb://admin:admin123@localhost:27017/?authSource=admin")
+from mongo_config import mongo_uri
+
+MONGO_URI = mongo_uri()
 BASE_DADOS = "energia"
 COLECAO = "open_meteo_raw"
 LOTE = 100

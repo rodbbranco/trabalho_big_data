@@ -1,5 +1,5 @@
 -- Chart 4: synthetic Kafka/Structured Streaming observations only.
--- Not official E-REDES measurements. Save as virtual dataset: viz_04_streaming_sintetico.
+-- Not official E-REDES measurements. Save as virtual dataset: viz_04_streaming_municipios.
 SELECT
     janela_inicio_utc,
     janela_fim_utc,

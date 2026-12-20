@@ -4,7 +4,7 @@
 
 Consolidar as perguntas analíticas e os resultados confirmados no Apache Trino para utilização no Apache Superset. Os dados agregados por município provenientes da E-REDES, do Open-Meteo e da PORDATA encontram-se em `iceberg.analytics.consumo_clima_populacao_mensal`. Os eventos do streaming são **sintéticos** e são mantidos numa tabela separada, `iceberg.analytics.consumo_streaming_janela_1m`.
 
-**Artefacto:** `src/analytics/sql/consultas_gold_parte_II.sql`. Cada instrução SQL pode ser executada isoladamente no Trino ou no SQL Lab do Superset. O script foi preparado a partir de consultas já executadas pelo grupo; **o ficheiro consolidado ainda deve ser versionado e validado como artefacto**.
+**Artefacto:** `src/analytics/sql/consultas_gold_parte_II.sql`. Cada instrução SQL pode ser executada isoladamente no Trino ou no SQL Lab do Superset. O script foi preparado a partir de consultas já executadas pelo grupo; o ficheiro está versionado. Para confirmar o conjunto num ambiente independente, executar os comandos do [README](../../readme.md#parte-ii) e comparar com os valores de referência.
 
 O âmbito geográfico abrange os 278 municípios de Portugal continental. Os totais excluem as regiões autónomas.
 
@@ -18,7 +18,7 @@ O âmbito geográfico abrange os 278 municípios de Portugal continental. Os tot
 | 2024 | 278 | 45,966 |
 | 2025 | 278 | 47,493 |
 
-O consumo aumentou cerca de 7,85% entre 2021 e 2025, considerando os valores arredondados apresentados. O gráfico 1 usa barras anuais.
+O consumo aumentou cerca de 7,84% entre 2021 e 2025, usando os totais originais em kWh antes de arredondar. O gráfico 1 usa barras anuais.
 
 ## Q2 — Top 10 municípios em 2025: consumo anual por habitante
 

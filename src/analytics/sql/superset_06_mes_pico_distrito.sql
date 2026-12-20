@@ -1,7 +1,7 @@
 -- Chart 6 | Highest electricity-consumption month by district/year.
 -- Aggregate all municipalities in a district by calendar month before ranking.
 -- Deterministic tie-break: earliest month.
--- Superset virtual dataset: viz_06_mes_pico_por_distrito_ano.
+-- Superset virtual dataset: viz_06_mes_pico_distrito_ano.
 WITH district_month AS (
     SELECT
         g.ano,

@@ -2,8 +2,8 @@
 # Independente do docker-compose.yml do SeaweedFS: o script de carga corre no host,
 # lê do S3 em localhost:8333 e escreve no MongoDB em localhost:27017.
 #
-# macOS/Linux:  docker compose -p energy-nosql -f src/docker-compose-nosql.yml up -d
-# Windows CMD:  docker compose -p energy-nosql -f src\docker-compose-nosql.yml up -d
+# macOS/Linux:  docker compose -p energia-nosql --env-file src/nosql/.env -f src/docker-compose-nosql.yml up -d
+# Windows CMD:  docker compose -p energia-nosql --env-file src/nosql/.env -f src\docker-compose-nosql.yml up -d
 services:
   mongodb:
     image: mongo:8.0
@@ -11,7 +11,7 @@ services:
     environment:
       # Credenciais de laboratório. Podem ser trocadas com variáveis de ambiente ou um ficheiro .env (fora do Git).
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER:-admin}
-      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:-admin123}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:?Define MONGO_PASSWORD in src/nosql/.env}
     ports:
       - "127.0.0.1:27017:27017"   # só acessível a partir do próprio computador
     volumes:

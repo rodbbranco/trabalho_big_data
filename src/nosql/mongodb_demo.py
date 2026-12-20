@@ -12,7 +12,9 @@ from pprint import pprint
 
 from pymongo import MongoClient
 
-MONGO_URI = os.getenv("MONGO_URI", "mongodb://admin:admin123@localhost:27017/?authSource=admin")
+from mongo_config import mongo_uri
+
+MONGO_URI = mongo_uri()
 db = MongoClient(MONGO_URI)["energia"]
 col = db["open_meteo_raw"]
 

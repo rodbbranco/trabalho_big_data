@@ -83,11 +83,11 @@ Pré-requisitos: SeaweedFS levantado com os dados em `s3://raw/open_meteo/` (ver
 e o `.venv` da raiz ativo. Todos os comandos correm na raiz do projeto.
 
 1. Instalar o cliente Python do MongoDB: `pip install pymongo`
-2. Levantar o MongoDB: `docker compose -p energia-nosql -f src/docker-compose-nosql.yml up -d`
+2. Configurar primeiro o ficheiro local segundo o [README](../../../readme.md#mongodb). Levantar o MongoDB com `docker compose --env-file src/nosql/.env -p energia-nosql -f src/docker-compose-nosql.yml up -d`
 3. Carregar os documentos: `python src/nosql/open_meteo_to_mongodb.py`
 4. Criar a pasta com `mkdir -p logs/validacao` e guardar a saída local para comparar com a [execução de referência](../../evidencias/evidencia_mongodb.txt).
    `python src/nosql/mongodb_demo.py | tee logs/validacao/mongodb.txt`
-5. Parar sem apagar dados: `docker compose -p energia-nosql -f src/docker-compose-nosql.yml stop`
+5. Parar sem apagar dados: `docker compose --env-file src/nosql/.env -p energia-nosql -f src/docker-compose-nosql.yml stop`
    (não usar `down -v`, que apaga o volume `mongodb_data`).
 
 No Windows (CMD), trocar `/` por `\` nos caminhos e, no passo 4, executar `if not exist logs\validacao mkdir logs\validacao` e depois `python src\nosql\mongodb_demo.py > logs\validacao\mongodb.txt 2>&1`.
@@ -120,8 +120,7 @@ Resultado esperado: a carga indica `1390 inseridos, 0 substituídos`; uma segund
 ## Limitações
 
 - Instância única, sem replicação nem *backups* automáticos.
-- Credenciais de laboratório (`admin`/`admin123`) no compose; o porto só aceita ligações do próprio
-  computador (`127.0.0.1`). Num ambiente real, as credenciais iriam para um `.env` fora do Git.
+- Credenciais externas ao código e porta publicada em `127.0.0.1`. Uma alteração do ficheiro local não muda uma conta já inicializada.
 - A carga substitui o documento inteiro: campos acrescentados depois (por exemplo `revisto`, na secção 5
   da demonstração) perdem-se se voltarmos a carregar. Anotações do grupo devem ir para uma coleção à parte
   (como a coleção `anotacoes` da secção 4).

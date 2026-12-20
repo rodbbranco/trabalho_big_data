@@ -10,3 +10,7 @@ logs/
 *.xlsx
 src/analytics/input/open_meteo/
 src/analytics/jobs/.streaming_checkpoints/
+.env
+.env.*
+!.env.example
+*.pyc
