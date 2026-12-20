@@ -1,5 +1,7 @@
 # Auditoria à entrega integrada
 
+> **Atualização de 20/12/2026** — Ver [fecho técnico](17_fecho_tecnico.md) para a persistência após oito reinícios, a validação do filtro em 2021 e 2025, os 18 distritos, a publicação dos painéis e a autenticação MongoDB. O documento abaixo preserva o estado da revisão inicial.
+
 Base de análise em 20/12/2026 — branch 20261218_V2, commit 43dbf77f9080d2434b08cc5af89f07977ed66d8e. Conferência com o enunciado da Parte I (§§4.2–4.3) e o enunciado v2 da Parte II (§§4–9). A avaliação distingue evidências de execução do grupo, verificações locais e testes que dependem do Docker de destino.
 
 | Requisito | Evidência verificada | Decisão ou ação |

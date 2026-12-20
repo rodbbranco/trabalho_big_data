@@ -1,5 +1,7 @@
 # Consumo de energia elétrica em Portugal continental, 2021–2025
 
+> **Atualização de 20/12/2026** — Ver [fecho técnico](17_fecho_tecnico.md) para a persistência após oito reinícios, a validação do filtro em 2021 e 2025, os 18 distritos, a publicação dos painéis e a autenticação MongoDB. O documento abaixo preserva o estado da revisão inicial.
+
 **Projeto integrado de Big Data · Mestrado em Informática Aplicada · 2026/2027**
 
 ## Síntese

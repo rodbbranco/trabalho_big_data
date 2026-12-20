@@ -1,5 +1,7 @@
 # Aceitação técnica após be54564
 
+> **Atualização de 20/12/2026** — Ver [fecho técnico](17_fecho_tecnico.md) para a persistência após oito reinícios, a validação do filtro em 2021 e 2025, os 18 distritos, a publicação dos painéis e a autenticação MongoDB. O documento abaixo preserva o estado da revisão inicial.
+
 ## Estado de referência
 
 O controlo offline confirmou a reconciliação de 16 680 totais mensais, os dois benchmarks v2 e a integridade da exportação original. O grupo validou os cinco Compose com variáveis descartáveis e obteve no Trino 16 680 linhas Gold, 278 municípios, 278 linhas na dimensão, 18 distritos e 24 eventos. O commit be54564 está sincronizado com a branch 20261218_V2.
