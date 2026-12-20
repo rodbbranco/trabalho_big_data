@@ -1,0 +1,39 @@
+BD17 UTC 2026-12-20T00:40:02.170059+00:00
+BD17 Spark 3.5.5 | Python 3.10.16 | x86_64
+BD17 Master local[2] | shuffle=4 | AQE=false | input=energia.e_redes.consumo_mensal_2021_2025
+BD17 cpu.max max 100000
+BD17 memory.max max
+BD17 Prepared 1x | rows=16680 | parquet_bytes=163045
+BD17 Prepared 5x | rows=83400 | parquet_bytes=751998
+BD17 Prepared 10x | rows=166800 | parquet_bytes=1482551
+BD17 Round 1 | 1x | 0.042009 s
+BD17 Round 1 | 5x | 0.030233 s
+BD17 Round 1 | 10x | 0.029412 s
+BD17 Round 2 | 5x | 0.031011 s
+BD17 Round 2 | 10x | 0.029245 s
+BD17 Round 2 | 1x | 0.031092 s
+BD17 Round 3 | 10x | 0.029542 s
+BD17 Round 3 | 1x | 0.028670 s
+BD17 Round 3 | 5x | 0.031117 s
+BD17 Round 4 | 1x | 0.027394 s
+BD17 Round 4 | 5x | 0.029888 s
+BD17 Round 4 | 10x | 0.026782 s
+BD17 Round 5 | 5x | 0.027146 s
+BD17 Round 5 | 10x | 0.032426 s
+BD17 Round 5 | 1x | 0.026126 s
+BD17 Round 6 | 10x | 0.029141 s
+BD17 Round 6 | 1x | 0.023425 s
+BD17 Round 6 | 5x | 0.028750 s
+BD17 Volume | Linhas | Bytes Parquet | Min s | Mediana s | Max s | Tempo relativo
+BD17 1x | 16680 | 163045 | 0.023425 | 0.028032 | 0.042009 | 1.000x
+BD17 5x | 83400 | 751998 | 0.027146 | 0.030060 | 0.031117 | 1.072x
+BD17 10x | 166800 | 1482551 | 0.026782 | 0.029329 | 0.032426 | 1.046x
+BD17 SUCCESS
+083370962e8aa1bfdf8e16ee84906b93fb439a49
+1658a3861023e768aa65924dab8b4a102b219dea
+openjdk version "17.0.14" 2025-01-21
+OpenJDK Runtime Environment (build 17.0.14+7-Debian-1deb11u1)
+OpenJDK 64-Bit Server VM (build 17.0.14+7-Debian-1deb11u1, mixed mode, sharing)
+24
+MemTotal:       16073688 kB
+model name	: Intel(R) Core(TM) Ultra 9 275HX
