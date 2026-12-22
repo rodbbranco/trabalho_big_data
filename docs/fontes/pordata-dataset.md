@@ -96,13 +96,13 @@ Os dados relativos à população residente são provenientes das estimativas pr
 
 ## 6. Licenciamento
 
-| Característica | Descrição |
+| Campo | Descrição |
 |---|---|
-| Acesso | Público e gratuito |
-| Entidade responsável pela plataforma | Fundação Francisco Manuel dos Santos |
-| Fonte primária dos dados | INE |
-| Licença específica | Não determinada |
-| Atribuição da fonte | INE / PORDATA |
+| Entidade produtora | Instituto Nacional de Estatística (INE) |
+| Entidade distribuidora | PORDATA — Fundação Francisco Manuel dos Santos |
+| Licença da informação estatística disponibilizada pelo INE | CC BY 4.0 |
+| Condições da plataforma | Termos de utilização da PORDATA |
+| Atribuição | INE — Estimativas Anuais da População Residente, via PORDATA |
 | Finalidade do projeto | Académica e não comercial |
 | Dados pessoais | Não contém dados pessoais identificáveis |
 

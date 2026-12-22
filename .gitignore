@@ -14,3 +14,4 @@ src/analytics/jobs/.streaming_checkpoints/
 .env.*
 !.env.example
 *.pyc
+.enun/
