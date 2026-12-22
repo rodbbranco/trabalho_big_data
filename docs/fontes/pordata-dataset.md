@@ -103,6 +103,8 @@ Os dados relativos à população residente são provenientes das estimativas pr
 | Licença da informação estatística disponibilizada pelo INE | CC BY 4.0 |
 | Condições da plataforma | Termos de utilização da PORDATA |
 | Atribuição | INE — Estimativas Anuais da População Residente, via PORDATA |
+| Finalidade do projeto | Académica e não comercial |
+| Dados pessoais | Não contém dados pessoais identificáveis |
 
 Referência: [Termos legais da PORDATA](https://www.pordata.pt/termos+legais).
 
