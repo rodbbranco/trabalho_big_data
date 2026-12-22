@@ -679,7 +679,7 @@ Utilizámos uma única instância local do SeaweedFS com um volume persistente. 
 
 ### 7.4. Segurança, licenciamento e ética
 
-As portas dos serviços expostos ao anfitrião foram ligadas a 127.0.0.1, reduzindo acessos remotos acidentais. Todavia, as credenciais S3 any/any são adequadas apenas para laboratório e não devem ser publicadas como modelo de produção. Deve-se utilizar autenticação efetiva, credenciais externas aos ficheiros, privilégios mínimos e cópias de segurança. A origem Open-Meteo requer atribuição; a E-REDES e a CAOP têm condições próprias que devem ser respeitadas. Quanto à PORDATA, ainda precisamos de confirmar as condições específicas de redistribuição. Os datasets descritos contêm estatísticas agregadas, sem identificadores pessoais diretos.
+As portas dos serviços expostos ao anfitrião foram ligadas a 127.0.0.1, reduzindo acessos remotos acidentais. Todavia, as credenciais S3 any/any são adequadas apenas para laboratório e não devem ser publicadas como modelo de produção. Deve-se utilizar autenticação efetiva, credenciais externas aos ficheiros, privilégios mínimos e cópias de segurança. A origem Open-Meteo requer atribuição; a E-REDES e a CAOP têm condições próprias que devem ser respeitadas. Quanto à PORDATA, os datasets descritos podem ser usados para fins académicos e contêm estatísticas agregadas, sem identificadores pessoais diretos.
 
 <a id="sec-200"></a>
 
