@@ -9,7 +9,7 @@
 
 Implementar uma pipeline reproduzível de recolha, armazenamento e preparação dos dados anuais da população residente por concelho. Os resultados destinam-se à posterior integração com os consumos elétricos da E-REDES e os dados meteorológicos do Open-Meteo.
 
-Esta etapa responde aos requisitos da primeira entrega relativos à ingestão batch, Object Storage compatível com S3, organização em zonas e armazenamento em Parquet. A tabela Iceberg e o sistema NoSQL são requisitos adicionais ainda não concluídos por esta pipeline.
+Esta etapa cobre a ingestão batch, o armazenamento compatível com S3 e a preparação do Parquet. O guia [PORDATA no Apache Iceberg e no Trino](pordata_iceberg_trino.md) descreve a criação da tabela anual e a validação por SQL.
 
 A ingestão é batch porque processa um conjunto finito de dados históricos numa execução discreta, sem um fluxo contínuo de eventos. Não requer Kafka, Spark ou um agendador. A atualização da fonte é anual e pode incluir revisões históricas; a execução é desencadeada manualmente através de `pipeline.py`, mas as quatro etapas decorrem automaticamente, sem intervenção manual quando os seletores funcionam. Não existe agendamento periódico.
 
@@ -44,7 +44,7 @@ flowchart TD
 | Pandas | Manipulação tabular e integração geográfica |
 | PyArrow | Serialização colunar em Parquet |
 | BytesIO | Fluxo binário em memória para evitar ficheiros temporários |
-| Apache Iceberg / Trino | Gestão de tabelas e consultas SQL (etapa futura) |
+| Apache Iceberg / Trino | [Criação e validação da tabela anual](pordata_iceberg_trino.md) |
 
 ## 3. Estrutura do projeto
 
