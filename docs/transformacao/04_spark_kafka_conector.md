@@ -2,7 +2,7 @@
 
 **Estado:** validado no ambiente do grupo em 19/12/2026, com código de saída `0` e 12 eventos corretamente lidos.
 
-> Executar os blocos CMD pela ordem indicada, na mesma janela. Os novos logs ficam em `%TEMP%` com um prefixo de teste. Arquivar os resultados revistos com nomes únicos em `documentacao/parte_II/evidencias/`. As datas nos nomes indicam a execução de referência.
+> Executar os blocos CMD pela ordem indicada, na mesma janela. Os novos logs ficam em `%TEMP%` com um prefixo de teste. Arquivar os resultados revistos com nomes únicos em `docs/transformacao/evidencias/`. As datas nos nomes indicam a execução de referência.
 
 ## Contexto e objetivo
 
@@ -71,6 +71,6 @@ Script e orientações redigidos com assistência do ChatGPT; a execução, vali
 - **Script:** `src/analytics/jobs/spark_kafka_smoke.py`, visível no Spark como `/opt/work/jobs/spark_kafka_smoke.py` (3 540 bytes, confirmação `ls -l`).
 - **Comando:** `docker exec energia-analytics-spark-iceberg-1 spark-submit --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.5 /opt/work/jobs/spark_kafka_smoke.py`.
 - **Resultado:** exit code 0; conector funcional; 12 eventos sintéticos válidos; 0 inválidos; partições 0/1/2 com 4 eventos cada; `SPARK KAFKA SMOKE: SUCCESS`.
-- **Evidência:** `documentacao/parte_II/evidencias/05_spark_kafka_smoke_20261219.txt`.
+- **Evidência:** `docs/transformacao/evidencias/05_spark_kafka_smoke_20261219.txt`.
 - **Limite deste teste:** foi uma **leitura batch** através de Spark; o `readStream`, watermark e janelas temporais foram avaliados separadamente nos guias 05 e 06.
 - **IA:** assistência ChatGPT na preparação do código e instruções; execução e contagens confirmadas pelo output apresentado pelo grupo.

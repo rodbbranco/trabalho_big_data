@@ -2,7 +2,7 @@
 
 O grupo registou 12 eventos, três agregados e a mensagem `STRUCTURED STREAMING SMOKE: SUCCESS` em 19/12/2026. Consultar a secção 5.2 do [guia 06](06_structured_streaming_gold.md).
 
-> Executar os blocos CMD pela ordem indicada, na mesma janela. Os novos logs ficam em `%TEMP%` com um prefixo de teste. Arquivar os resultados revistos com nomes únicos em `documentacao/parte_II/evidencias/`. As datas nos nomes indicam a execução de referência.
+> Executar os blocos CMD pela ordem indicada, na mesma janela. Os novos logs ficam em `%TEMP%` com um prefixo de teste. Arquivar os resultados revistos com nomes únicos em `docs/transformacao/evidencias/`. As datas nos nomes indicam a execução de referência.
 
 ## Contexto validado anteriormente
 

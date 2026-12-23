@@ -10,7 +10,7 @@ Na raiz do repositório, com SeaweedFS, catálogo REST e Spark ativos e a tabela
 src\analytics\benchmark_energia.cmd
 ~~~
 
-O comando usa o container energia-analytics-spark-iceberg-1 e o volume de leitura /opt/work/jobs. Evitar outras cargas durante o ensaio. Reservar espaço temporário no container. Cada execução concluída cria uma evidência 17_benchmark_energia_*.txt em documentacao/parte_II/evidencias. O log completo permanece na pasta temporária do Windows. O cabeçalho regista o instante UTC, Spark, Python, arquitetura e limites cgroup v2 disponíveis. Após SUCCESS surgem o commit de partida, o hash do script, Java, os processadores visíveis, a memória visível e o modelo de CPU quando disponíveis. Os recursos visíveis na máquina virtual podem exceder as quotas do container.
+O comando usa o container energia-analytics-spark-iceberg-1 e o volume de leitura /opt/work/jobs. Evitar outras cargas durante o ensaio. Reservar espaço temporário no container. Cada execução concluída cria uma evidência 17_benchmark_energia_*.txt em docs/transformacao/evidencias. O log completo permanece na pasta temporária do Windows. O cabeçalho regista o instante UTC, Spark, Python, arquitetura e limites cgroup v2 disponíveis. Após SUCCESS surgem o commit de partida, o hash do script, Java, os processadores visíveis, a memória visível e o modelo de CPU quando disponíveis. Os recursos visíveis na máquina virtual podem exceder as quotas do container.
 
 ## Método
 

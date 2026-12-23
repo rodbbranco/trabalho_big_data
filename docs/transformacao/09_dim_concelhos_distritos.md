@@ -1,5 +1,17 @@
 # 09 — Dimensão geográfica de concelhos e distritos — Parte II
 
+## Como cruzar as fontes
+
+Guardar os códigos como texto. Em `0101` (Águeda), o prefixo `01` significa Aveiro. Em `1414` (Rio Maior) e `1416` (Santarém), o prefixo comum `14` identifica o distrito de Santarém. Usar os quatro caracteres para identificar o município.
+
+1. Na [curadoria E-REDES](../../src/ingest/e_redes/curated.py), validar `coddistritoconcelho` contra a lista de concelhos e comparar os dois primeiros caracteres com `coddistrito`.
+2. O [ficheiro de centroides](../../src/data/open_meteo/centroides/concelhos_centroides.csv) associa coordenadas e códigos para o Open-Meteo. Na [PORDATA](../../src/ingest/pordata/transform.py), o código é obtido por junção pelo nome do município com essa referência. Conferir os nomes sem correspondência antes de agregar.
+3. Na Gold mensal, ligar o clima pelo código, ano e mês e a população pelo código e ano. A população repete-se em cada mês.
+4. No [SQL da dimensão](../../src/analytics/sql/criar_dim_concelhos_distritos.sql), `SUBSTR(m.concelho_cod, 1, 2)` extrai o distrito. O `LEFT JOIN` com os 18 pares de código e nome preserva o município se faltar uma correspondência. Um distrito nulo exige investigação.
+
+A comparação local dos 16 680 registos municipais da E-REDES com os prefixos e os nomes definidos no SQL encontrou zero divergências. O teste sobre os Parquet não substitui a validação da tabela Iceberg depois da carga.
+
+
 ## Objetivo
 
 Centralizar a associação dos 278 municípios do continente aos 18 distritos para evitar repetir `VALUES`/`CASE` nas consultas dos Gráficos 5 e 6 do Apache Superset.
@@ -38,7 +50,7 @@ As consultas `superset_05_municipios_vencedores_distrito.sql` e `superset_06_mes
 
 ## Evidência e Git
 
-Guardar o output da criação e das validações em `documentacao/parte_II/evidencias/`. Fazer commit de SQL e documentação na branch de trabalho, **nunca** credenciais, volumes ou checkpoints.
+Guardar o output da criação e das validações em `docs/transformacao/evidencias/`. Fazer commit de SQL e documentação na branch de trabalho, **nunca** credenciais, volumes ou checkpoints.
 
 ## Nota de manutenção
 

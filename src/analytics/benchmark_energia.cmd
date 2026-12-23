@@ -2,7 +2,7 @@
 setlocal
 cd /d "%~dp0..\.." || exit /b 1
 set "SPARK=energia-analytics-spark-iceberg-1"
-set "OUT=documentacao\parte_II\evidencias"
+set "OUT=docs\transformacao\evidencias"
 set "ID=%RANDOM%_%RANDOM%"
 set "LOG=%TEMP%\energia_17_%ID%.log"
 set "RESULT=%OUT%\17_benchmark_energia_%ID%.txt"

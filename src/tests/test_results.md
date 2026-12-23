@@ -1,5 +1,8 @@
 # Registo dos testes reais — 13 de dezembro de 2026
 
+> Este registo descreve os testes da Parte I. Para os controlos posteriores, consultar o [mapa de evidências](../../docs/transformacao.md) e a [reconciliação anual](../../docs/transformacao/18_gold_anual_pordata.md).
+
+
 > Resumo redigido a partir das saídas de terminal enviadas pelo elemento do grupo nesta conversa. **Não substitui os ficheiros de log originais** nem significa que as consultas SQL de validação completas já foram executadas nesta sessão.
 
 ## Armazenamento e infraestrutura

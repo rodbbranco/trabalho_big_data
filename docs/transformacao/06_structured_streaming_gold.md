@@ -40,7 +40,7 @@ A tabela de destino no Spark é `energia.analytics.consumo_streaming_janela_1m`,
 - `src/analytics/jobs/energia_streaming_gold.py`
 - `src/docker-compose-streaming.yml`
 - `src/docker-compose-analytics.yml` (adicionado o volume de checkpoints ao serviço Spark)
-- `documentacao/parte_II/` (guias e evidências)
+- `docs/transformacao/` (guias e evidências)
 
 **Persistência e segurança:** não apagar os volumes Docker, o checkpoint ou os dados Iceberg para repetir testes. Não executar `docker compose down -v`. O volume de checkpoints pertence ao runtime e não deve ser versionado. A entrada `.gitignore` para a antiga localização na pasta de jobs pode permanecer como proteção adicional, mas o checkpoint operacional usa o volume `/opt/work/checkpoints`.
 

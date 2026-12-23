@@ -1,6 +1,6 @@
 # 01 — Atividade 1: pipeline batch PySpark e tabela Gold
 
-> Executar os blocos CMD pela ordem indicada, na mesma janela. Os novos logs ficam em `%TEMP%` com um prefixo de teste. Arquivar os resultados revistos com nomes únicos em `documentacao/parte_II/evidencias/`. As datas nos nomes indicam a execução de referência.
+> Executar os blocos CMD pela ordem indicada, na mesma janela. Os novos logs ficam em `%TEMP%` com um prefixo de teste. Arquivar os resultados revistos com nomes únicos em `docs/transformacao/evidencias/`. As datas nos nomes indicam a execução de referência.
 
 ## Objetivo
 
@@ -81,7 +81,7 @@ docker exec energia-analytics-trino-1 trino --execute "SELECT COUNT(*) AS linhas
 
 ## Evidência e interpretação
 
-Guardar `documentacao/parte_II/evidencias/01_batch_gold_20261218.txt`, que contém o plano `explain("formatted")` delimitado por `SPARK EXPLAIN FORMATTED - BEGIN/END`. No relatório, identificar no plano pelo menos um operador de junção, `Exchange`/shuffle, ou um `Window` associado ao cálculo da variação homóloga; explicar as implicações do operador sem afirmar otimizações que não foram medidas.
+Guardar `docs/transformacao/evidencias/01_batch_gold_20261218.txt`, que contém o plano `explain("formatted")` delimitado por `SPARK EXPLAIN FORMATTED - BEGIN/END`. No relatório, identificar no plano pelo menos um operador de junção, `Exchange`/shuffle, ou um `Window` associado ao cálculo da variação homóloga; explicar as implicações do operador sem afirmar otimizações que não foram medidas.
 
 ## Estado da implementação
 
@@ -89,7 +89,7 @@ Guardar `documentacao/parte_II/evidencias/01_batch_gold_20261218.txt`, que cont�
 - [x] Script copiado para `src/analytics/jobs/energia_gold.py` e visível em `/opt/work/jobs/energia_gold.py`.
 - [x] Job executado no Spark do grupo com código de saída 0; `PART II BATCH GOLD: SUCCESS`.
 - [x] Trino confirmou a tabela Gold: 16 680 linhas, 278 municípios, clima e população completos, indicador per capita completo e variação homóloga disponível para 2022–2025.
-- [x] Evidência do job guardada em `documentacao/parte_II/evidencias/01_batch_gold_20261218.txt`; plano `explain()` encontrado entre as linhas 1231 e 1391.
+- [x] Evidência do job guardada em `docs/transformacao/evidencias/01_batch_gold_20261218.txt`; plano `explain()` encontrado entre as linhas 1231 e 1391.
 - [x] Ficheiro de evidência Trino identificado no inventário do grupo, `02_validacao_gold_trino_20261218.txt`.
 - Consultar o histórico da branch para identificar o commit correspondente.
 
@@ -110,7 +110,7 @@ Ferramenta de apoio: ChatGPT (OpenAI). Finalidade: preparação do script PySpar
 - Tabela criada: `energia.analytics.consumo_clima_populacao_mensal` (Trino: `iceberg.analytics.consumo_clima_populacao_mensal`).
 - `run_id`: `20261218T230137Z` (conforme stdout recebido).
 - Saída: `GOLD ICEBERG WRITE: SUCCESS` e `PART II BATCH GOLD: SUCCESS`.
-- Ficheiro de evidência: `documentacao/parte_II/evidencias/01_batch_gold_20261218.txt`.
+- Ficheiro de evidência: `docs/transformacao/evidencias/01_batch_gold_20261218.txt`.
 
 ### Leitura independente pelo Trino
 
@@ -141,6 +141,6 @@ No excerto recebido, o plano contém dois operadores `BroadcastHashJoin LeftOute
 ### Ficheiros modificados e utilização de IA
 
 - `src/analytics/jobs/energia_gold.py`: produzido com apoio de ChatGPT, revisto por inspeção e executado pelo grupo.
-- `documentacao/parte_II/01_pipeline_batch.md`: documentação de requisitos, decisões, comandos, resultados e validações; atualizar este ficheiro com o presente registo.
-- `documentacao/parte_II/evidencias/01_batch_gold_20261218.txt`: log da execução real, não um log simulado.
+- `docs/transformacao/01_pipeline_batch.md`: documentação de requisitos, decisões, comandos, resultados e validações; atualizar este ficheiro com o presente registo.
+- `docs/transformacao/evidencias/01_batch_gold_20261218.txt`: log da execução real, não um log simulado.
 - Na consulta ao Trino, os valores observados coincidiram com os esperados; não foi necessária correção de código nesta iteração.

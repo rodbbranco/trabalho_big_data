@@ -1,6 +1,6 @@
 # 03 — Atividade 3: produtor de eventos sintéticos (Redpanda)
 
-> Executar os blocos CMD pela ordem indicada, na mesma janela. Os novos logs ficam em `%TEMP%` com um prefixo de teste. Arquivar os resultados revistos com nomes únicos em `documentacao/parte_II/evidencias/`. As datas nos nomes indicam a execução de referência.
+> Executar os blocos CMD pela ordem indicada, na mesma janela. Os novos logs ficam em `%TEMP%` com um prefixo de teste. Arquivar os resultados revistos com nomes únicos em `docs/transformacao/evidencias/`. As datas nos nomes indicam a execução de referência.
 
 ## Objetivo
 
@@ -17,9 +17,9 @@ Publicar eventos de consumo elétrico **sintético** no tópico `energia-consumo
 
 - `src/streaming/producer_energia.py` — produtor CLI documentado em inglês.
 - `src/streaming/requirements-producer.txt` — dependência fixada.
-- `documentacao/parte_II/03_produtor_eventos.md` — esta ficha.
-- `documentacao/parte_II/evidencias/03_produtor_20261218.txt` — log da execução real de 19/12/2026, 00:00 UTC.
-- `documentacao/parte_II/evidencias/04_redpanda_consulta_20261219.txt` — leitura real de cinco eventos, validada com saída 0.
+- `docs/transformacao/03_produtor_eventos.md` — esta ficha.
+- `docs/transformacao/evidencias/03_produtor_20261218.txt` — log da execução real de 19/12/2026, 00:00 UTC.
+- `docs/transformacao/evidencias/04_redpanda_consulta_20261219.txt` — leitura real de cinco eventos, validada com saída 0.
 
 ## 1. Confirmar os ficheiros na raiz do repositório
 

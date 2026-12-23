@@ -62,7 +62,7 @@ Na última validação confirmada no Trino: 6 linhas Gold, 3 municípios, 24 eve
 - Tabelas: `iceberg.analytics.consumo_clima_populacao_mensal` e `iceberg.analytics.consumo_streaming_janela_1m`.
 - Executar as consultas com `docker exec energia-analytics-trino-1 trino --execute "SQL"` ou no SQL Lab do Superset, após configurar a ligação.
 - Os valores foram reportados das execuções do utilizador durante a sessão de 19/12/2026.
-- Guardar evidências da consolidação SQL no diretório `documentacao/parte_II/evidencias/` após execução.
+- Guardar evidências da consolidação SQL no diretório `docs/transformacao/evidencias/` após execução.
 - O [dashboard publicado](11_dashboard_superset_6_graficos.md) contém seis gráficos. A consulta Q2 mantém 2025 como referência histórica. O gráfico 2 usa o ranking anual dinâmico de `superset_02_top10_ano.sql`.
 
 ## Assistência de IA

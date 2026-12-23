@@ -1,5 +1,6 @@
 # Pipeline batch e curadoria de dados — PORDATA
 
+
 **Projeto Integrado de Big Data | 2026/2027**  
 **Tema:** Análise do Consumo de Energia Elétrica em Portugal: Relação com as Condições Meteorológicas e a População Residente  
 **Âmbito:** Portugal Continental, 2021–2025  

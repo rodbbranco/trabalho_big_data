@@ -6,7 +6,7 @@
 
 Solução para ingestão batch, curadoria e armazenamento do consumo mensal municipal da **E-REDES**, das observações meteorológicas do **Open-Meteo** e da população residente da **PORDATA**. Usa Python, SeaweedFS (S3), Parquet, Apache Spark, Apache Iceberg, Trino e MongoDB.
 
-[Enquadramento](docs/enquadramento.md) · [Relatório](docs/relatorio/Relatorio.md) · [Resultados dos testes](src/tests/test_results.md) · [Evidências](docs/evidencias)
+[Percurso de execução e evidências](docs/transformacao.md) · [Enquadramento](docs/enquadramento.md) · [Relatório da Parte I](docs/relatorio/Relatorio.md) · [Resultados dos testes](src/tests/test_results.md) · [Evidências](docs/evidencias)
 
 ## Arquitetura e organização
 
@@ -22,7 +22,7 @@ Solução para ingestão batch, curadoria e armazenamento do consumo mensal muni
 | `iceberg.open_meteo.clima_mensal` | 16 680 |
 | `iceberg.pordata.populacao_anual` | 1 390 |
 
-A integração SQL das três fontes foi [verificada a 13/12/2026](docs/evidencias/evidencia_integracao_3_fontes.txt) com **16 680 linhas, zero linhas sem clima e zero sem população**. A [Parte II](#parte-ii) acrescenta a Gold mensal, Redpanda, Structured Streaming, Superset e o ensaio de desempenho. Ver o [relatório integrado](documentacao/parte_II/14_relatorio_integrado.md) e a [auditoria](documentacao/parte_II/15_auditoria.md).
+A integração SQL das três fontes foi [verificada a 13/12/2026](docs/evidencias/evidencia_integracao_3_fontes.txt) com **16 680 linhas, zero linhas sem clima e zero sem população**. A [Parte II](#parte-ii) acrescenta a Gold mensal, Redpanda, Structured Streaming, Superset e o ensaio de desempenho. Ver o [relatório integrado](docs/transformacao/14_relatorio_integrado.md) e a [auditoria](docs/transformacao/15_auditoria.md).
 
 ## Preparação
 
@@ -43,6 +43,7 @@ Identificar a rede do SeaweedFS e substituir o valor de exemplo no comando `set`
 docker inspect energy-seaweedfs --format "{{json .NetworkSettings.Networks}}"
 set "SEAWEEDFS_NETWORK="
 set /p "SEAWEEDFS_NETWORK=Nome da rede apresentada pelo inspect: "
+if not exist logs\validacao mkdir logs\validacao
 docker compose -p energia-analytics -f src\docker-compose-analytics.yml up -d
 docker compose -p energia-analytics -f src\docker-compose-analytics.yml ps -a
 ```
@@ -199,7 +200,19 @@ docker exec -i energia-analytics-trino-1 trino --output-format ALIGNED < src\ana
 docker exec -i energia-analytics-trino-1 trino --output-format ALIGNED < src\analytics\sql\validar_dim_concelhos_distritos.sql
 ~~~
 
-Esperam-se PART II BATCH GOLD: SUCCESS, 16 680 chaves mensais, 278 concelhos e 18 distritos. Se a Gold existente divergir, o job interrompe a escrita. Ver [batch](documentacao/parte_II/01_pipeline_batch.md) e [dimensão](documentacao/parte_II/09_dim_concelhos_distritos.md).
+Esperam-se PART II BATCH GOLD: SUCCESS, 16 680 chaves mensais, 278 concelhos e 18 distritos. Se a Gold existente divergir, o job interrompe a escrita. Ver [batch](docs/transformacao/01_pipeline_batch.md) e [dimensão](docs/transformacao/09_dim_concelhos_distritos.md).
+
+### 1.1. Evolução anual da população e do consumo
+
+Com a Gold mensal validada, seguir o [guia anual](docs/transformacao/18_gold_anual_pordata.md). Confirmar a montagem de logs antes de executar. A dimensão distrital e o streaming são independentes deste cálculo.
+
+~~~cmd
+docker exec energia-analytics-spark-iceberg-1 spark-submit /opt/work/jobs/pordata_gold_anual.py
+docker exec -i energia-analytics-trino-1 trino --output-format ALIGNED < src\analytics\sql\validate_pordata_gold.sql
+docker exec -i energia-analytics-trino-1 trino --output-format ALIGNED < src\analytics\sql\consultas_pordata_gold.sql
+~~~
+
+Esperam-se 1 390 chaves concelho/ano, 278 concelhos por ano e zero nas colunas de erro. Interromper a sequência se uma verificação falhar.
 
 ### 2. Eventos sintéticos
 
@@ -222,7 +235,7 @@ docker exec energia-analytics-spark-iceberg-1 spark-submit --packages org.apache
 docker exec energia-analytics-trino-1 trino --execute "SELECT count(*), count(distinct concelho_cod), sum(numero_eventos) FROM iceberg.analytics.consumo_streaming_janela_1m"
 ~~~
 
-O job availableNow termina depois de tratar os dados disponíveis. Comparar a soma de eventos antes e depois. A execução histórica acumulou 24 eventos de três municípios em seis linhas. O número de janelas depende dos instantes. Ver [fluxo e recuperação](documentacao/parte_II/06_structured_streaming_gold.md).
+O job availableNow termina depois de tratar os dados disponíveis. Comparar a soma de eventos antes e depois. A execução histórica acumulou 24 eventos de três municípios em seis linhas. O número de janelas depende dos instantes. Ver [fluxo e recuperação](docs/transformacao/06_structured_streaming_gold.md).
 
 ### 3. Exploração e validação
 
@@ -231,7 +244,7 @@ docker exec -i energia-analytics-trino-1 trino --output-format ALIGNED < src\ana
 docker exec -i energia-analytics-trino-1 trino --output-format ALIGNED < src\analytics\sql\validar_dashboard_gold.sql
 ~~~
 
-Comparar com [resultados](documentacao/parte_II/07_analytics_gold.md). A segunda sequência deve produzir 3 336 linhas por ano, 278 municípios e 18 distritos, sem erros, seguidos de três resultados vazios. Confirmar separadamente a presença de eventos.
+Comparar com [resultados](docs/transformacao/07_analytics_gold.md). A segunda sequência deve produzir 3 336 linhas por ano, 278 municípios e 18 distritos, sem erros, seguidos de três resultados vazios. Confirmar separadamente a presença de eventos.
 
 ### 4. Superset
 
@@ -247,9 +260,9 @@ docker exec -it energy-superset superset fab create-admin
 docker exec energy-superset superset init
 ~~~
 
-Em http://127.0.0.1:8088 abrir Dashboards e importar primeiro [dashboard_historico.zip](src/analytics/superset/dashboard_historico.zip) e depois [dashboard_streaming.zip](src/analytics/superset/dashboard_streaming.zip), sem selecionar a substituição de objetos. O ZIP original de seis gráficos é uma referência de auditoria. Para reproduzir a entrega bastam os dois novos ZIPs. Ver [aceitação técnica](documentacao/parte_II/16_aceitacao_tecnica.md). Confirmar a ligação Trino descrita no [guia de instalação](documentacao/parte_II/08_superset_instalacao.md). Evitar substituir objetos existentes sem cópia. Alternar entre 2025 e 2021 e aplicar o filtro. Devem variar os gráficos 2, 5 e 6. Manter as duas séries históricas e a simulação independentes. Ver [importação](documentacao/parte_II/10_superset_importacao_validacao.md) e [métricas](documentacao/parte_II/11_dashboard_superset_6_graficos.md).
+Em http://127.0.0.1:8088 abrir Dashboards e importar primeiro [dashboard_historico.zip](src/analytics/superset/dashboard_historico.zip) e depois [dashboard_streaming.zip](src/analytics/superset/dashboard_streaming.zip), sem selecionar a substituição de objetos. O ZIP original de seis gráficos é uma referência de auditoria. Estes dois ZIPs reproduzem os seis gráficos de dezembro. Para a análise anual, importar também [dashboard_evolucao.zip](src/analytics/superset/dashboard_evolucao.zip) após validar a Gold anual. Ver [aceitação técnica](docs/transformacao/16_aceitacao_tecnica.md). Confirmar a ligação Trino descrita no [guia de instalação](docs/transformacao/08_superset_instalacao.md). Evitar substituir objetos existentes sem cópia. Alternar entre 2025 e 2021 e aplicar o filtro. Devem variar os gráficos 2, 5 e 6. Manter as duas séries históricas e a simulação independentes. Ver [importação](docs/transformacao/10_superset_importacao_validacao.md) e [métricas](docs/transformacao/11_dashboard_superset_6_graficos.md).
 
-As exportações dos dois painéis foram guardadas em rascunho. Após importar, abrir cada painel e, se aparecer Draft, publicar pela interface do Superset quando for necessário disponibilizá-lo aos utilizadores autorizados. Confirmar Published e testar o acesso com a conta da demonstração. Na instalação do grupo, os dois já foram publicados. Ver [resultados e verificação de persistência](documentacao/parte_II/17_fecho_tecnico.md).
+As exportações dos dois painéis foram guardadas em rascunho. Após importar, abrir cada painel e, se aparecer Draft, publicar pela interface do Superset quando for necessário disponibilizá-lo aos utilizadores autorizados. Confirmar Published e testar o acesso com a conta da demonstração. Na instalação do grupo, os dois já foram publicados. Ver [resultados e verificação de persistência](docs/transformacao/17_fecho_tecnico.md).
 
 ### 5. Desempenho e evidências
 
@@ -258,4 +271,4 @@ src\analytics\benchmark_energia.cmd
 python src\tests\auditoria_entrega.py
 ~~~
 
-O primeiro comando cria um novo ficheiro de medições. O segundo confere os controlos históricos e os dois ensaios arquivados sem recorrer ao Docker. Ver [benchmark](documentacao/parte_II/12_benchmark_energia.md) e [qualidade, privacidade e rastreabilidade](documentacao/parte_II/13_qualidade_privacidade_rastreabilidade.md).
+O primeiro comando cria um novo ficheiro de medições. O segundo confere os controlos históricos e os dois ensaios arquivados sem recorrer ao Docker. Ver [benchmark](docs/transformacao/12_benchmark_energia.md) e [qualidade, privacidade e rastreabilidade](docs/transformacao/13_qualidade_privacidade_rastreabilidade.md).

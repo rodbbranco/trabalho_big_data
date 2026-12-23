@@ -1,5 +1,8 @@
 # 11 — Dashboard de energia elétrica — seis gráficos
 
+> Os números abaixo identificam os gráficos da exportação original. No [formato separado](16_aceitacao_tecnica.md), o gráfico 4 fica no painel de streaming e os outros cinco no histórico. O [painel anual](18_gold_anual_pordata.md) tem cinco visualizações próprias.
+
+
 O dashboard **Consumo de Energia Elétrica em Portugal (2021–2025)** foi publicado no Superset do grupo. A análise histórica abrange 278 municípios de Portugal continental. O gráfico 4 mostra apenas dados simulados.
 
 ## Como reproduzir

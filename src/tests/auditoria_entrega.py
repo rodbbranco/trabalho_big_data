@@ -9,7 +9,7 @@ from decimal import Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-EVIDENCE = ROOT / "documentacao/parte_II/evidencias"
+EVIDENCE = ROOT / "docs/transformacao/evidencias"
 
 
 def check(ok, label):

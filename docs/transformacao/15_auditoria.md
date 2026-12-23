@@ -22,7 +22,7 @@ Base de análise em 20/12/2026 — branch 20261218_V2, commit 43dbf77f9080d2434b
 - Os CSV históricos V1 e V2 têm 306 632 linhas cada, incluindo 37 733 de 2026. A ingestão da API já filtra 2021–2025. Não misturar o total dos ficheiros com o do período. O teste offline leu ambos por posição devido aos cabeçalhos repetidos da V2. Todas as 16 680 chaves mensais e os respetivos totais coincidiram. Os dois CSV derivam da mesma fonte.
 - A variação de 2021 a 2025 é 7,844824% antes do arredondamento. Os totais anuais em kWh foram usados para evitar arredondar duas vezes.
 - Os cinco SQL virtuais coincidem com o ZIP após normalizar comentários e espaços. Os comentários dos SQL 04 e 06 passam a usar os nomes exportados. O filtro Ano tem valor inicial 2025 e âmbito nos IDs 8, 7 e 6, correspondentes aos gráficos 2, 5 e 6. Confirmar de novo pelos títulos depois da importação. O gráfico 4 usa PT1M. A descrição do filtro deve mencionar também o Top 10.
-- O guia documentacao/TP_ParteII.md é o plano inicial. Usar o README integrado para executar esta revisão. A ficha prática dos colegas será atualizada depois do teste de reprodução.
+- O guia docs/transformacao.md organiza os passos atuais. Usar o README integrado para executar esta revisão. A ficha prática dos colegas será atualizada depois do teste de reprodução.
 - Os comandos do README partem de uma sessão CMD na raiz. Os nomes de rede e caminhos pessoais dos logs são exemplos históricos. Não criar volumes paralelos para recuperar uma instalação existente.
 
 ## Segurança e passos de aceitação

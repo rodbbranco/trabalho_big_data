@@ -1,5 +1,8 @@
 # 10 — Importação e validação do dashboard de energia
 
+> **Percurso atual.** Importar [histórico](../../src/analytics/superset/dashboard_historico.zip) e [streaming](../../src/analytics/superset/dashboard_streaming.zip) conforme o [guia 16](16_aceitacao_tecnica.md). Para o terceiro painel, seguir o [guia 18](18_gold_anual_pordata.md). As instruções abaixo reproduzem a exportação original de seis gráficos. Evitar importá-la na mesma instalação dos painéis separados.
+
+
 ## Preparação
 
 A partir da raiz do projeto, seguir a instalação em [08_superset_instalacao.md](08_superset_instalacao.md). Confirmar que o Superset consegue resolver o nome do serviço Trino usado na exportação, `energia-analytics-trino-1`, na porta interna 8080. O catálogo é `iceberg` e o schema é `analytics`. Ajustar a ligação ao ambiente de destino se necessário.

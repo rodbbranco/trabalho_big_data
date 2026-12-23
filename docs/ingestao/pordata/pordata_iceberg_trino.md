@@ -1,5 +1,8 @@
 # PORDATA no Apache Iceberg e no Trino
 
+> Após a integração mensal, consultar a [Gold anual e respetiva validação](../../transformacao/18_gold_anual_pordata.md).
+
+
 A tabela `populacao_anual` contém uma linha por concelho e ano. Entre 2021 e 2025, os 278 concelhos de Portugal continental correspondem a **1 390 registos**. Se a tabela já estiver criada, avançar para a secção 4 para validar a carga sem repetir a escrita.
 
 ## 1. Do Parquet à tabela anual
