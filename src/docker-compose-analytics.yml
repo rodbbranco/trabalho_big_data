@@ -34,6 +34,7 @@ services:
       - ./analytics/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
       - ./analytics/jobs:/opt/work/jobs:ro
       - ./analytics/input:/opt/work/input:ro
+      - ../logs/validacao:/opt/work/logs
       - streaming_checkpoints:/opt/work/checkpoints
     networks: [seaweed_network]
     restart: unless-stopped
