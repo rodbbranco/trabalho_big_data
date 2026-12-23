@@ -1,0 +1,18 @@
+ Container energia-superset-superset-run-ac2007a034d7 Creating 
+ Container energia-superset-superset-run-ac2007a034d7 Created 
+Loaded your LOCAL configuration at [/app/pythonpath/superset_config.py]
+/app/.venv/lib/python3.10/site-packages/flask_limiter/extension.py:324: UserWarning: Using the in-memory storage for tracking rate limits as no storage was explicitly specified. This is not recommended for production use. See: https://flask-limiter.readthedocs.io#configuring-a-storage-backend for documentation about configuring the storage backend.
+  warnings.warn(
+2026-12-19 01:22:37,494:INFO:alembic.runtime.migration:Context impl PostgresqlImpl.
+2026-12-19 01:22:37,494:INFO:alembic.runtime.migration:Will assume transactional DDL.
+2026-12-19 01:22:37,645:INFO:superset.app:Syncing configuration to database...
+2026-12-19 01:22:37,650:INFO:superset.app:Configuration sync to database completed successfully
+2026-12-19 01:22:40,423:INFO:superset.security.manager:Syncing role definition
+2026-12-19 01:22:40,505:INFO:superset.security.manager:Syncing Admin perms
+2026-12-19 01:22:40,507:INFO:superset.security.manager:Syncing Alpha perms
+2026-12-19 01:22:40,612:INFO:superset.security.manager:Syncing Gamma perms
+2026-12-19 01:22:40,717:INFO:superset.security.manager:Syncing sql_lab perms
+2026-12-19 01:22:40,817:INFO:superset.security.manager:Fetching a set of all perms to lookup which ones are missing
+2026-12-19 01:22:40,821:INFO:superset.security.manager:Creating missing datasource permissions.
+2026-12-19 01:22:40,823:INFO:superset.security.manager:Creating missing database permissions.
+2026-12-19 01:22:40,825:INFO:superset.security.manager:Cleaning faulty perms

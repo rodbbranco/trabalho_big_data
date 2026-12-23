@@ -19,7 +19,7 @@ def main():
         spark.sql("CREATE NAMESPACE IF NOT EXISTS energia.pordata")
         populacao.writeTo("energia.pordata.populacao_anual").using("iceberg").create()
 
-        print("Tabela criada: energia.pordata.populacao_anual")
+        print("############################## TABELA CRIADA COM SUCESSO: energia.pordata.populacao_anual")
     finally:
         spark.stop()
 

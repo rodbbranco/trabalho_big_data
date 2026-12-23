@@ -1,0 +1,192 @@
+:: loading settings :: url = jar:file:/opt/spark/jars/ivy-2.5.1.jar!/org/apache/ivy/core/settings/ivysettings.xml
+Ivy Default Cache set to: /root/.ivy2/cache
+The jars for the packages stored in: /root/.ivy2/jars
+org.apache.spark#spark-sql-kafka-0-10_2.12 added as a dependency
+:: resolving dependencies :: org.apache.spark#spark-submit-parent-6bea05ee-cee8-4d57-8c23-04c0c1efbab3;1.0
+	confs: [default]
+	found org.apache.spark#spark-sql-kafka-0-10_2.12;3.5.5 in central
+	found org.apache.spark#spark-token-provider-kafka-0-10_2.12;3.5.5 in central
+	found org.apache.kafka#kafka-clients;3.4.1 in central
+	found org.lz4#lz4-java;1.8.0 in central
+	found org.xerial.snappy#snappy-java;1.1.10.5 in central
+	found org.slf4j#slf4j-api;2.0.7 in central
+	found org.apache.hadoop#hadoop-client-runtime;3.3.4 in central
+	found org.apache.hadoop#hadoop-client-api;3.3.4 in central
+	found commons-logging#commons-logging;1.1.3 in central
+	found com.google.code.findbugs#jsr305;3.0.0 in central
+	found org.apache.commons#commons-pool2;2.11.1 in central
+:: resolution report :: resolve 248ms :: artifacts dl 14ms
+	:: modules in use:
+	com.google.code.findbugs#jsr305;3.0.0 from central in [default]
+	commons-logging#commons-logging;1.1.3 from central in [default]
+	org.apache.commons#commons-pool2;2.11.1 from central in [default]
+	org.apache.hadoop#hadoop-client-api;3.3.4 from central in [default]
+	org.apache.hadoop#hadoop-client-runtime;3.3.4 from central in [default]
+	org.apache.kafka#kafka-clients;3.4.1 from central in [default]
+	org.apache.spark#spark-sql-kafka-0-10_2.12;3.5.5 from central in [default]
+	org.apache.spark#spark-token-provider-kafka-0-10_2.12;3.5.5 from central in [default]
+	org.lz4#lz4-java;1.8.0 from central in [default]
+	org.slf4j#slf4j-api;2.0.7 from central in [default]
+	org.xerial.snappy#snappy-java;1.1.10.5 from central in [default]
+	---------------------------------------------------------------------
+	|                  |            modules            ||   artifacts   |
+	|       conf       | number| search|dwnlded|evicted|| number|dwnlded|
+	---------------------------------------------------------------------
+	|      default     |   11  |   0   |   0   |   0   ||   11  |   0   |
+	---------------------------------------------------------------------
+:: retrieving :: org.apache.spark#spark-submit-parent-6bea05ee-cee8-4d57-8c23-04c0c1efbab3
+	confs: [default]
+	0 artifacts copied, 11 already retrieved (0kB/5ms)
+26/12/19 00:57:18 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/19 00:57:19 INFO SparkContext: Running Spark version 3.5.5
+26/12/19 00:57:19 INFO SparkContext: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/19 00:57:19 INFO SparkContext: Java version 17.0.14
+26/12/19 00:57:19 INFO ResourceUtils: ==============================================================
+26/12/19 00:57:19 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/19 00:57:19 INFO ResourceUtils: ==============================================================
+26/12/19 00:57:19 INFO SparkContext: Submitted application: EnergyStructuredStreamingIcebergGold
+26/12/19 00:57:19 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(cores -> name: cores, amount: 1, script: , vendor: , memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/19 00:57:19 INFO ResourceProfile: Limiting resource is cpu
+26/12/19 00:57:19 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/19 00:57:19 INFO SecurityManager: Changing view acls to: root
+26/12/19 00:57:19 INFO SecurityManager: Changing modify acls to: root
+26/12/19 00:57:19 INFO SecurityManager: Changing view acls groups to: 
+26/12/19 00:57:19 INFO SecurityManager: Changing modify acls groups to: 
+26/12/19 00:57:19 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: root; groups with view permissions: EMPTY; users with modify permissions: root; groups with modify permissions: EMPTY
+26/12/19 00:57:19 INFO Utils: Successfully started service 'sparkDriver' on port 36451.
+26/12/19 00:57:19 INFO SparkEnv: Registering MapOutputTracker
+26/12/19 00:57:19 INFO SparkEnv: Registering BlockManagerMaster
+26/12/19 00:57:19 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/19 00:57:19 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/19 00:57:19 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/19 00:57:19 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-8d053fdf-1389-44a8-8b3c-c73934a73d5b
+26/12/19 00:57:19 INFO MemoryStore: MemoryStore started with capacity 434.4 MiB
+26/12/19 00:57:19 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/19 00:57:19 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/19 00:57:19 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/19 00:57:19 INFO SparkContext: Added JAR file:///root/.ivy2/jars/org.apache.spark_spark-sql-kafka-0-10_2.12-3.5.5.jar at spark://65a9d11a392f:36451/jars/org.apache.spark_spark-sql-kafka-0-10_2.12-3.5.5.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO SparkContext: Added JAR file:///root/.ivy2/jars/org.apache.spark_spark-token-provider-kafka-0-10_2.12-3.5.5.jar at spark://65a9d11a392f:36451/jars/org.apache.spark_spark-token-provider-kafka-0-10_2.12-3.5.5.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO SparkContext: Added JAR file:///root/.ivy2/jars/org.apache.kafka_kafka-clients-3.4.1.jar at spark://65a9d11a392f:36451/jars/org.apache.kafka_kafka-clients-3.4.1.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO SparkContext: Added JAR file:///root/.ivy2/jars/com.google.code.findbugs_jsr305-3.0.0.jar at spark://65a9d11a392f:36451/jars/com.google.code.findbugs_jsr305-3.0.0.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO SparkContext: Added JAR file:///root/.ivy2/jars/org.apache.commons_commons-pool2-2.11.1.jar at spark://65a9d11a392f:36451/jars/org.apache.commons_commons-pool2-2.11.1.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO SparkContext: Added JAR file:///root/.ivy2/jars/org.apache.hadoop_hadoop-client-runtime-3.3.4.jar at spark://65a9d11a392f:36451/jars/org.apache.hadoop_hadoop-client-runtime-3.3.4.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO SparkContext: Added JAR file:///root/.ivy2/jars/org.lz4_lz4-java-1.8.0.jar at spark://65a9d11a392f:36451/jars/org.lz4_lz4-java-1.8.0.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO SparkContext: Added JAR file:///root/.ivy2/jars/org.xerial.snappy_snappy-java-1.1.10.5.jar at spark://65a9d11a392f:36451/jars/org.xerial.snappy_snappy-java-1.1.10.5.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO SparkContext: Added JAR file:///root/.ivy2/jars/org.slf4j_slf4j-api-2.0.7.jar at spark://65a9d11a392f:36451/jars/org.slf4j_slf4j-api-2.0.7.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO SparkContext: Added JAR file:///root/.ivy2/jars/org.apache.hadoop_hadoop-client-api-3.3.4.jar at spark://65a9d11a392f:36451/jars/org.apache.hadoop_hadoop-client-api-3.3.4.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO SparkContext: Added JAR file:///root/.ivy2/jars/commons-logging_commons-logging-1.1.3.jar at spark://65a9d11a392f:36451/jars/commons-logging_commons-logging-1.1.3.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO SparkContext: Added file file:///root/.ivy2/jars/org.apache.spark_spark-sql-kafka-0-10_2.12-3.5.5.jar at file:///root/.ivy2/jars/org.apache.spark_spark-sql-kafka-0-10_2.12-3.5.5.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO Utils: Copying /root/.ivy2/jars/org.apache.spark_spark-sql-kafka-0-10_2.12-3.5.5.jar to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/org.apache.spark_spark-sql-kafka-0-10_2.12-3.5.5.jar
+26/12/19 00:57:19 INFO SparkContext: Added file file:///root/.ivy2/jars/org.apache.spark_spark-token-provider-kafka-0-10_2.12-3.5.5.jar at file:///root/.ivy2/jars/org.apache.spark_spark-token-provider-kafka-0-10_2.12-3.5.5.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO Utils: Copying /root/.ivy2/jars/org.apache.spark_spark-token-provider-kafka-0-10_2.12-3.5.5.jar to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/org.apache.spark_spark-token-provider-kafka-0-10_2.12-3.5.5.jar
+26/12/19 00:57:19 INFO SparkContext: Added file file:///root/.ivy2/jars/org.apache.kafka_kafka-clients-3.4.1.jar at file:///root/.ivy2/jars/org.apache.kafka_kafka-clients-3.4.1.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO Utils: Copying /root/.ivy2/jars/org.apache.kafka_kafka-clients-3.4.1.jar to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/org.apache.kafka_kafka-clients-3.4.1.jar
+26/12/19 00:57:19 INFO SparkContext: Added file file:///root/.ivy2/jars/com.google.code.findbugs_jsr305-3.0.0.jar at file:///root/.ivy2/jars/com.google.code.findbugs_jsr305-3.0.0.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO Utils: Copying /root/.ivy2/jars/com.google.code.findbugs_jsr305-3.0.0.jar to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/com.google.code.findbugs_jsr305-3.0.0.jar
+26/12/19 00:57:19 INFO SparkContext: Added file file:///root/.ivy2/jars/org.apache.commons_commons-pool2-2.11.1.jar at file:///root/.ivy2/jars/org.apache.commons_commons-pool2-2.11.1.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO Utils: Copying /root/.ivy2/jars/org.apache.commons_commons-pool2-2.11.1.jar to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/org.apache.commons_commons-pool2-2.11.1.jar
+26/12/19 00:57:19 INFO SparkContext: Added file file:///root/.ivy2/jars/org.apache.hadoop_hadoop-client-runtime-3.3.4.jar at file:///root/.ivy2/jars/org.apache.hadoop_hadoop-client-runtime-3.3.4.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO Utils: Copying /root/.ivy2/jars/org.apache.hadoop_hadoop-client-runtime-3.3.4.jar to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/org.apache.hadoop_hadoop-client-runtime-3.3.4.jar
+26/12/19 00:57:19 INFO SparkContext: Added file file:///root/.ivy2/jars/org.lz4_lz4-java-1.8.0.jar at file:///root/.ivy2/jars/org.lz4_lz4-java-1.8.0.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO Utils: Copying /root/.ivy2/jars/org.lz4_lz4-java-1.8.0.jar to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/org.lz4_lz4-java-1.8.0.jar
+26/12/19 00:57:19 INFO SparkContext: Added file file:///root/.ivy2/jars/org.xerial.snappy_snappy-java-1.1.10.5.jar at file:///root/.ivy2/jars/org.xerial.snappy_snappy-java-1.1.10.5.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO Utils: Copying /root/.ivy2/jars/org.xerial.snappy_snappy-java-1.1.10.5.jar to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/org.xerial.snappy_snappy-java-1.1.10.5.jar
+26/12/19 00:57:19 INFO SparkContext: Added file file:///root/.ivy2/jars/org.slf4j_slf4j-api-2.0.7.jar at file:///root/.ivy2/jars/org.slf4j_slf4j-api-2.0.7.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO Utils: Copying /root/.ivy2/jars/org.slf4j_slf4j-api-2.0.7.jar to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/org.slf4j_slf4j-api-2.0.7.jar
+26/12/19 00:57:19 INFO SparkContext: Added file file:///root/.ivy2/jars/org.apache.hadoop_hadoop-client-api-3.3.4.jar at file:///root/.ivy2/jars/org.apache.hadoop_hadoop-client-api-3.3.4.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO Utils: Copying /root/.ivy2/jars/org.apache.hadoop_hadoop-client-api-3.3.4.jar to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/org.apache.hadoop_hadoop-client-api-3.3.4.jar
+26/12/19 00:57:19 INFO SparkContext: Added file file:///root/.ivy2/jars/commons-logging_commons-logging-1.1.3.jar at file:///root/.ivy2/jars/commons-logging_commons-logging-1.1.3.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO Utils: Copying /root/.ivy2/jars/commons-logging_commons-logging-1.1.3.jar to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/commons-logging_commons-logging-1.1.3.jar
+26/12/19 00:57:19 INFO Executor: Starting executor ID driver on host 65a9d11a392f
+26/12/19 00:57:19 INFO Executor: OS info Linux, 6.18.58.1-microsoft-standard-WSL2, amd64
+26/12/19 00:57:19 INFO Executor: Java version 17.0.14
+26/12/19 00:57:19 INFO Executor: Starting executor with user classpath (userClassPathFirst = false): ''
+26/12/19 00:57:19 INFO Executor: Created or updated repl class loader org.apache.spark.util.MutableURLClassLoader@6fb660c0 for default.
+26/12/19 00:57:19 INFO Executor: Fetching file:///root/.ivy2/jars/org.apache.hadoop_hadoop-client-api-3.3.4.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO Utils: /root/.ivy2/jars/org.apache.hadoop_hadoop-client-api-3.3.4.jar has been previously copied to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/org.apache.hadoop_hadoop-client-api-3.3.4.jar
+26/12/19 00:57:19 INFO Executor: Fetching file:///root/.ivy2/jars/com.google.code.findbugs_jsr305-3.0.0.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO Utils: /root/.ivy2/jars/com.google.code.findbugs_jsr305-3.0.0.jar has been previously copied to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/com.google.code.findbugs_jsr305-3.0.0.jar
+26/12/19 00:57:19 INFO Executor: Fetching file:///root/.ivy2/jars/org.apache.hadoop_hadoop-client-runtime-3.3.4.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO Utils: /root/.ivy2/jars/org.apache.hadoop_hadoop-client-runtime-3.3.4.jar has been previously copied to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/org.apache.hadoop_hadoop-client-runtime-3.3.4.jar
+26/12/19 00:57:19 INFO Executor: Fetching file:///root/.ivy2/jars/org.apache.spark_spark-token-provider-kafka-0-10_2.12-3.5.5.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO Utils: /root/.ivy2/jars/org.apache.spark_spark-token-provider-kafka-0-10_2.12-3.5.5.jar has been previously copied to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/org.apache.spark_spark-token-provider-kafka-0-10_2.12-3.5.5.jar
+26/12/19 00:57:19 INFO Executor: Fetching file:///root/.ivy2/jars/org.slf4j_slf4j-api-2.0.7.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO Utils: /root/.ivy2/jars/org.slf4j_slf4j-api-2.0.7.jar has been previously copied to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/org.slf4j_slf4j-api-2.0.7.jar
+26/12/19 00:57:19 INFO Executor: Fetching file:///root/.ivy2/jars/org.xerial.snappy_snappy-java-1.1.10.5.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO Utils: /root/.ivy2/jars/org.xerial.snappy_snappy-java-1.1.10.5.jar has been previously copied to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/org.xerial.snappy_snappy-java-1.1.10.5.jar
+26/12/19 00:57:19 INFO Executor: Fetching file:///root/.ivy2/jars/org.apache.commons_commons-pool2-2.11.1.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO Utils: /root/.ivy2/jars/org.apache.commons_commons-pool2-2.11.1.jar has been previously copied to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/org.apache.commons_commons-pool2-2.11.1.jar
+26/12/19 00:57:19 INFO Executor: Fetching file:///root/.ivy2/jars/commons-logging_commons-logging-1.1.3.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO Utils: /root/.ivy2/jars/commons-logging_commons-logging-1.1.3.jar has been previously copied to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/commons-logging_commons-logging-1.1.3.jar
+26/12/19 00:57:19 INFO Executor: Fetching file:///root/.ivy2/jars/org.apache.spark_spark-sql-kafka-0-10_2.12-3.5.5.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO Utils: /root/.ivy2/jars/org.apache.spark_spark-sql-kafka-0-10_2.12-3.5.5.jar has been previously copied to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/org.apache.spark_spark-sql-kafka-0-10_2.12-3.5.5.jar
+26/12/19 00:57:19 INFO Executor: Fetching file:///root/.ivy2/jars/org.lz4_lz4-java-1.8.0.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO Utils: /root/.ivy2/jars/org.lz4_lz4-java-1.8.0.jar has been previously copied to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/org.lz4_lz4-java-1.8.0.jar
+26/12/19 00:57:19 INFO Executor: Fetching file:///root/.ivy2/jars/org.apache.kafka_kafka-clients-3.4.1.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO Utils: /root/.ivy2/jars/org.apache.kafka_kafka-clients-3.4.1.jar has been previously copied to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/org.apache.kafka_kafka-clients-3.4.1.jar
+26/12/19 00:57:19 INFO Executor: Fetching spark://65a9d11a392f:36451/jars/org.apache.hadoop_hadoop-client-api-3.3.4.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO TransportClientFactory: Successfully created connection to 65a9d11a392f/172.18.0.4:36451 after 14 ms (0 ms spent in bootstraps)
+26/12/19 00:57:19 INFO Utils: Fetching spark://65a9d11a392f:36451/jars/org.apache.hadoop_hadoop-client-api-3.3.4.jar to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/fetchFileTemp4547763467981355575.tmp
+26/12/19 00:57:19 INFO Utils: /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/fetchFileTemp4547763467981355575.tmp has been previously copied to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/org.apache.hadoop_hadoop-client-api-3.3.4.jar
+26/12/19 00:57:19 INFO Executor: Adding file:/tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/org.apache.hadoop_hadoop-client-api-3.3.4.jar to class loader default
+26/12/19 00:57:19 INFO Executor: Fetching spark://65a9d11a392f:36451/jars/org.apache.spark_spark-sql-kafka-0-10_2.12-3.5.5.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO Utils: Fetching spark://65a9d11a392f:36451/jars/org.apache.spark_spark-sql-kafka-0-10_2.12-3.5.5.jar to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/fetchFileTemp11496340963288269662.tmp
+26/12/19 00:57:19 INFO Utils: /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/fetchFileTemp11496340963288269662.tmp has been previously copied to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/org.apache.spark_spark-sql-kafka-0-10_2.12-3.5.5.jar
+26/12/19 00:57:19 INFO Executor: Adding file:/tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/org.apache.spark_spark-sql-kafka-0-10_2.12-3.5.5.jar to class loader default
+26/12/19 00:57:19 INFO Executor: Fetching spark://65a9d11a392f:36451/jars/org.apache.spark_spark-token-provider-kafka-0-10_2.12-3.5.5.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO Utils: Fetching spark://65a9d11a392f:36451/jars/org.apache.spark_spark-token-provider-kafka-0-10_2.12-3.5.5.jar to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/fetchFileTemp4992512958534109159.tmp
+26/12/19 00:57:19 INFO Utils: /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/fetchFileTemp4992512958534109159.tmp has been previously copied to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/org.apache.spark_spark-token-provider-kafka-0-10_2.12-3.5.5.jar
+26/12/19 00:57:19 INFO Executor: Adding file:/tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/org.apache.spark_spark-token-provider-kafka-0-10_2.12-3.5.5.jar to class loader default
+26/12/19 00:57:19 INFO Executor: Fetching spark://65a9d11a392f:36451/jars/org.apache.commons_commons-pool2-2.11.1.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO Utils: Fetching spark://65a9d11a392f:36451/jars/org.apache.commons_commons-pool2-2.11.1.jar to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/fetchFileTemp3382743853180802746.tmp
+26/12/19 00:57:19 INFO Utils: /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/fetchFileTemp3382743853180802746.tmp has been previously copied to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/org.apache.commons_commons-pool2-2.11.1.jar
+26/12/19 00:57:19 INFO Executor: Adding file:/tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/org.apache.commons_commons-pool2-2.11.1.jar to class loader default
+26/12/19 00:57:19 INFO Executor: Fetching spark://65a9d11a392f:36451/jars/com.google.code.findbugs_jsr305-3.0.0.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO Utils: Fetching spark://65a9d11a392f:36451/jars/com.google.code.findbugs_jsr305-3.0.0.jar to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/fetchFileTemp3379804541750608106.tmp
+26/12/19 00:57:19 INFO Utils: /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/fetchFileTemp3379804541750608106.tmp has been previously copied to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/com.google.code.findbugs_jsr305-3.0.0.jar
+26/12/19 00:57:19 INFO Executor: Adding file:/tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/com.google.code.findbugs_jsr305-3.0.0.jar to class loader default
+26/12/19 00:57:19 INFO Executor: Fetching spark://65a9d11a392f:36451/jars/org.lz4_lz4-java-1.8.0.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO Utils: Fetching spark://65a9d11a392f:36451/jars/org.lz4_lz4-java-1.8.0.jar to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/fetchFileTemp13482371742589322480.tmp
+26/12/19 00:57:19 INFO Utils: /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/fetchFileTemp13482371742589322480.tmp has been previously copied to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/org.lz4_lz4-java-1.8.0.jar
+26/12/19 00:57:19 INFO Executor: Adding file:/tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/org.lz4_lz4-java-1.8.0.jar to class loader default
+26/12/19 00:57:19 INFO Executor: Fetching spark://65a9d11a392f:36451/jars/org.slf4j_slf4j-api-2.0.7.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO Utils: Fetching spark://65a9d11a392f:36451/jars/org.slf4j_slf4j-api-2.0.7.jar to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/fetchFileTemp7153045074361871649.tmp
+26/12/19 00:57:19 INFO Utils: /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/fetchFileTemp7153045074361871649.tmp has been previously copied to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/org.slf4j_slf4j-api-2.0.7.jar
+26/12/19 00:57:19 INFO Executor: Adding file:/tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/org.slf4j_slf4j-api-2.0.7.jar to class loader default
+26/12/19 00:57:19 INFO Executor: Fetching spark://65a9d11a392f:36451/jars/org.apache.hadoop_hadoop-client-runtime-3.3.4.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO Utils: Fetching spark://65a9d11a392f:36451/jars/org.apache.hadoop_hadoop-client-runtime-3.3.4.jar to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/fetchFileTemp10135546010189446267.tmp
+26/12/19 00:57:19 INFO Utils: /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/fetchFileTemp10135546010189446267.tmp has been previously copied to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/org.apache.hadoop_hadoop-client-runtime-3.3.4.jar
+26/12/19 00:57:19 INFO Executor: Adding file:/tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/org.apache.hadoop_hadoop-client-runtime-3.3.4.jar to class loader default
+26/12/19 00:57:19 INFO Executor: Fetching spark://65a9d11a392f:36451/jars/org.apache.kafka_kafka-clients-3.4.1.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO Utils: Fetching spark://65a9d11a392f:36451/jars/org.apache.kafka_kafka-clients-3.4.1.jar to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/fetchFileTemp13871401428124669522.tmp
+26/12/19 00:57:19 INFO Utils: /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/fetchFileTemp13871401428124669522.tmp has been previously copied to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/org.apache.kafka_kafka-clients-3.4.1.jar
+26/12/19 00:57:19 INFO Executor: Adding file:/tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/org.apache.kafka_kafka-clients-3.4.1.jar to class loader default
+26/12/19 00:57:19 INFO Executor: Fetching spark://65a9d11a392f:36451/jars/commons-logging_commons-logging-1.1.3.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO Utils: Fetching spark://65a9d11a392f:36451/jars/commons-logging_commons-logging-1.1.3.jar to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/fetchFileTemp7396448713965785902.tmp
+26/12/19 00:57:19 INFO Utils: /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/fetchFileTemp7396448713965785902.tmp has been previously copied to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/commons-logging_commons-logging-1.1.3.jar
+26/12/19 00:57:19 INFO Executor: Adding file:/tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/commons-logging_commons-logging-1.1.3.jar to class loader default
+26/12/19 00:57:19 INFO Executor: Fetching spark://65a9d11a392f:36451/jars/org.xerial.snappy_snappy-java-1.1.10.5.jar with timestamp 1797641839041
+26/12/19 00:57:19 INFO Utils: Fetching spark://65a9d11a392f:36451/jars/org.xerial.snappy_snappy-java-1.1.10.5.jar to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/fetchFileTemp1231118688153319759.tmp
+26/12/19 00:57:19 INFO Utils: /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/fetchFileTemp1231118688153319759.tmp has been previously copied to /tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/org.xerial.snappy_snappy-java-1.1.10.5.jar
+26/12/19 00:57:19 INFO Executor: Adding file:/tmp/spark-87ef62ef-9b5c-4afb-9c77-50797aa0e5ae/userFiles-33b64ed0-4d50-45fd-ba45-21c2f24e1f5f/org.xerial.snappy_snappy-java-1.1.10.5.jar to class loader default
+26/12/19 00:57:19 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 35981.
+26/12/19 00:57:19 INFO NettyBlockTransferService: Server created on 65a9d11a392f:35981
+26/12/19 00:57:19 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/19 00:57:19 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, 65a9d11a392f, 35981, None)
+26/12/19 00:57:19 INFO BlockManagerMasterEndpoint: Registering block manager 65a9d11a392f:35981 with 434.4 MiB RAM, BlockManagerId(driver, 65a9d11a392f, 35981, None)
+26/12/19 00:57:19 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, 65a9d11a392f, 35981, None)
+26/12/19 00:57:19 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, 65a9d11a392f, 35981, None)
+STREAM GOLD TABLE READY: energia.analytics.consumo_streaming_janela_1m
+STREAM GOLD START: broker=energy-redpanda:9092 topic=energia-consumo-eventos table=energia.analytics.consumo_streaming_janela_1m checkpoint=/opt/work/checkpoints/energia_gold_1m_v1 window=1minute watermark=2minutes mode=update
+26/12/19 00:57:21 WARN ResolveWriteToStream: spark.sql.adaptive.enabled is not supported in streaming DataFrames/Datasets and will be disabled.
+26/12/19 00:57:22 WARN AdminClientConfig: These configurations '[key.deserializer, value.deserializer, enable.auto.commit, max.poll.records, auto.offset.reset]' were supplied but are not used yet.
+26/12/19 00:57:24 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+26/12/19 00:57:24 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+26/12/19 00:57:24 WARN HDFSBackedStateStoreProvider: The state for version 2 doesn't exist in loadedMaps. Reading snapshot file and delta files if needed...Note that this is normal for the first batch of starting query.
+STREAM GOLD MICRO-BATCH: batch_id=2 window_rows=3
+STREAM GOLD UPSERT: batch_id=2 rows=3 SUCCESS
+STREAM GOLD MICRO-BATCH: batch_id=3 window_rows=0
+STREAM GOLD PROGRESS: batch_id=2 input_rows=12 watermark=2026-12-18T23:58:13.726Z
+STREAM GOLD PROGRESS: batch_id=3 input_rows=0 watermark=2026-12-19T00:55:05.261Z
+STREAM GOLD VALIDATION: rows=6 municipalities=3
+STRUCTURED STREAMING GOLD: SUCCESS

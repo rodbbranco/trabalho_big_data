@@ -1,6 +1,8 @@
 # Consumo de energia elétrica em Portugal (2021–2025)
 
-**Projeto de grupo de Big Data — Parte I, 2026/2027.**
+**Projeto de grupo de Big Data — Partes I e II, 2026/2027.**
+
+**Âmbito geográfico: Portugal continental, 278 municípios e 18 distritos.**
 
 Solução para ingestão batch, curadoria e armazenamento do consumo mensal municipal da **E-REDES**, das observações meteorológicas do **Open-Meteo** e da população residente da **PORDATA**. Usa Python, SeaweedFS (S3), Parquet, Apache Spark, Apache Iceberg, Trino e MongoDB.
 
@@ -20,7 +22,7 @@ Solução para ingestão batch, curadoria e armazenamento do consumo mensal muni
 | `iceberg.open_meteo.clima_mensal` | 16 680 |
 | `iceberg.pordata.populacao_anual` | 1 390 |
 
-A integração SQL das três fontes foi [verificada a 13/12/2026](docs/evidencias/evidencia_integracao_3_fontes.txt) com **16 680 linhas, zero linhas sem clima e zero sem população**. A criação de uma tabela materializada com indicadores de análise aprofundada fica para a Parte II.
+A integração SQL das três fontes foi [verificada a 13/12/2026](docs/evidencias/evidencia_integracao_3_fontes.txt) com **16 680 linhas, zero linhas sem clima e zero sem população**. A [Parte II](#parte-ii) acrescenta a Gold mensal, Redpanda, Structured Streaming, Superset e o ensaio de desempenho. Ver o [relatório integrado](documentacao/parte_II/14_relatorio_integrado.md) e a [auditoria](documentacao/parte_II/15_auditoria.md).
 
 ## Preparação
 
@@ -39,7 +41,8 @@ Identificar a rede do SeaweedFS e substituir o valor de exemplo no comando `set`
 
 ```cmd
 docker inspect energy-seaweedfs --format "{{json .NetworkSettings.Networks}}"
-set SEAWEEDFS_NETWORK=bigdata-teste-20261210-224510_default
+set "SEAWEEDFS_NETWORK="
+set /p "SEAWEEDFS_NETWORK=Nome da rede apresentada pelo inspect: "
 docker compose -p energia-analytics -f src\docker-compose-analytics.yml up -d
 docker compose -p energia-analytics -f src\docker-compose-analytics.yml ps -a
 ```
@@ -55,7 +58,16 @@ Se as quatro tabelas estiverem disponíveis, avançar para a [validação SQL](#
 
 ## Ingestão e transformação
 
-Instalar as dependências de cada fonte de preferência num ambiente virtual.
+No Windows usar Python 3.13 x64, Docker Desktop com Compose v2 e um ambiente virtual. Numa instalação nova, criar e ativar o ambiente na raiz.
+
+~~~cmd
+python -m venv .venv
+call .venv\Scripts\activate.bat
+python -m pip install -r src\lib\py-pordata.txt
+python -m pip install requests pymongo -r src\streaming\requirements-producer.txt
+~~~
+
+Se as quatro tabelas já estiverem completas, avançar para a validação SQL. Os passos de recolha podem substituir objetos. As fontes públicas podem mudar. Os CSV históricos V1/V2 em src/data/e-redes têm cabeçalhos diferentes dos da API e incluem 2026. Não os fornecer diretamente a raw.py. Para conferir os dois ficheiros sem rede, usar `python src/tests/auditoria_entrega.py`.
 
 ### E-REDES
 
@@ -102,7 +114,7 @@ python src\analytics\download_e_redes_parquet.py
 docker compose -p energia-analytics -f src\docker-compose-analytics.yml exec -T spark-iceberg spark-submit /opt/work/jobs/e_redes_to_iceberg.py
 ```
 
-**PORDATA**
+**[PORDATA](docs/ingestao/pordata/pordata_iceberg_trino.md)**
 
 ```cmd
 python src\analytics\download_pordata_parquet.py
@@ -136,10 +148,21 @@ A validação da integração verifica as chaves e a cobertura anual. Para calcu
 
 ## MongoDB
 
+O MongoDB é necessário para a demonstração NoSQL da Parte I. A Parte II lê Iceberg. Antes de criar qualquer serviço, verificar se já existe `energy-mongodb`. Se estiver parado, usar `docker start energy-mongodb` para preservar o volume. Configurar a conta existente em `src/nosql/.env` a partir do exemplo, ou definir MONGO_URI para os clientes. Uma alteração do ficheiro não redefine a conta guardada em MongoDB. Se a antiga palavra-passe de laboratório ainda estiver ativa, alterar a conta numa sessão autenticada e sincronizar o ficheiro local. Não eliminar o volume.
+
+Apenas numa instalação **nova**, criar o ficheiro local com uma palavra-passe aleatória. O modo x recusa substituir um ficheiro existente.
+
+~~~cmd
+python -c "import secrets; open('src/nosql/.env','x',encoding='utf-8').write('MONGO_USER=admin\nMONGO_PASSWORD='+secrets.token_urlsafe(32)+'\n')"
+~~~
+
+O cliente aceita MONGO_URI, depois variáveis MONGO_USER e MONGO_PASSWORD e por fim o ficheiro local. Usar valores simples sem aspas nem espaços. Confirmar que não há variáveis antigas na sessão.
+
 O [guia MongoDB](docs/ingestao/open_meteo/06_mongodb.md) descreve a carga dos JSON RAW e as consultas geoespaciais. A [execução de referência](docs/evidencias/evidencia_mongodb.txt) incluiu 1 390 documentos.
 
 ```cmd
-docker compose -p energia-nosql -f src\docker-compose-nosql.yml up -d
+REM Apenas em instalacao nova
+docker compose --env-file src/nosql/.env -p energia-nosql -f src\docker-compose-nosql.yml up -d
 python -m pip install pymongo boto3
 ```
 
@@ -163,3 +186,76 @@ echo Codigo de saida: %ERRORLEVEL%
 - [Relatório e diagramas](docs/relatorio/Relatorio.md), [saídas de referência](docs/evidencias) e [capturas](docs/evidencias/imagens).
 
 **Limitações:** ambiente de laboratório com instâncias singulares sem replicação de serviços, sem controlo de credenciais de produção; resultados analíticos descritivos, não causais. Não confundir testes locais com uma prova de replicação de dados ou tolerância a falhas.
+
+## Parte II
+
+Executar em CMD a partir da raiz com a rede SEAWEEDFS_NETWORK definida na mesma sessão. Confirmar que os prefixos dos contentores correspondem a `docker ps -a`. Interromper se um comando falhar. Se os serviços já existem, usar o respetivo projeto e volume. Estes comandos pressupõem a instalação de dependências descrita acima.
+
+### 1. Gold e dimensão
+
+~~~cmd
+docker exec energia-analytics-spark-iceberg-1 spark-submit /opt/work/jobs/energia_gold.py
+docker exec -i energia-analytics-trino-1 trino --output-format ALIGNED < src\analytics\sql\criar_dim_concelhos_distritos.sql
+docker exec -i energia-analytics-trino-1 trino --output-format ALIGNED < src\analytics\sql\validar_dim_concelhos_distritos.sql
+~~~
+
+Esperam-se PART II BATCH GOLD: SUCCESS, 16 680 chaves mensais, 278 concelhos e 18 distritos. Se a Gold existente divergir, o job interrompe a escrita. Ver [batch](documentacao/parte_II/01_pipeline_batch.md) e [dimensão](documentacao/parte_II/09_dim_concelhos_distritos.md).
+
+### 2. Eventos sintéticos
+
+~~~cmd
+docker compose -p energia-streaming -f src\docker-compose-streaming.yml up -d
+docker exec energy-redpanda rpk topic list -X brokers=localhost:9092
+~~~
+
+Aguardar disponibilidade do broker. Apenas se o tópico estiver ausente, executar
+
+~~~cmd
+docker exec energy-redpanda rpk topic create energia-consumo-eventos -p 3 -r 1 -X brokers=localhost:9092
+~~~
+
+Cada execução do produtor acrescenta eventos. Para uma consulta sem alterações, saltar diretamente para a etapa 3. A primeira execução Spark precisa de acesso ao conector Kafka. Preservar o checkpoint e a tabela em conjunto.
+
+~~~cmd
+python src\streaming\producer_energia.py --count 12 --interval 0.2
+docker exec energia-analytics-spark-iceberg-1 spark-submit --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.5 /opt/work/jobs/energia_streaming_gold.py
+docker exec energia-analytics-trino-1 trino --execute "SELECT count(*), count(distinct concelho_cod), sum(numero_eventos) FROM iceberg.analytics.consumo_streaming_janela_1m"
+~~~
+
+O job availableNow termina depois de tratar os dados disponíveis. Comparar a soma de eventos antes e depois. A execução histórica acumulou 24 eventos de três municípios em seis linhas. O número de janelas depende dos instantes. Ver [fluxo e recuperação](documentacao/parte_II/06_structured_streaming_gold.md).
+
+### 3. Exploração e validação
+
+~~~cmd
+docker exec -i energia-analytics-trino-1 trino --output-format ALIGNED < src\analytics\sql\consultas_gold_parte_II.sql
+docker exec -i energia-analytics-trino-1 trino --output-format ALIGNED < src\analytics\sql\validar_dashboard_gold.sql
+~~~
+
+Comparar com [resultados](documentacao/parte_II/07_analytics_gold.md). A segunda sequência deve produzir 3 336 linhas por ano, 278 municípios e 18 distritos, sem erros, seguidos de três resultados vazios. Confirmar separadamente a presença de eventos.
+
+### 4. Superset
+
+Para uma instalação nova, gerar o ficheiro local uma vez e indicar nele a rede obtida na preparação. Não alterar chaves de uma instalação existente. Se o painel já existir, avançar para o teste do filtro.
+
+~~~cmd
+python src\superset\generate_env.py
+notepad src\superset\.env
+docker compose --env-file src\superset\.env -p energia-superset -f src\docker-compose-superset.yml config --quiet
+docker compose --env-file src\superset\.env -p energia-superset -f src\docker-compose-superset.yml up -d --build
+docker exec energy-superset superset db upgrade
+docker exec -it energy-superset superset fab create-admin
+docker exec energy-superset superset init
+~~~
+
+Em http://127.0.0.1:8088 abrir Dashboards e importar primeiro [dashboard_historico.zip](src/analytics/superset/dashboard_historico.zip) e depois [dashboard_streaming.zip](src/analytics/superset/dashboard_streaming.zip), sem selecionar a substituição de objetos. O ZIP original de seis gráficos é uma referência de auditoria. Para reproduzir a entrega bastam os dois novos ZIPs. Ver [aceitação técnica](documentacao/parte_II/16_aceitacao_tecnica.md). Confirmar a ligação Trino descrita no [guia de instalação](documentacao/parte_II/08_superset_instalacao.md). Evitar substituir objetos existentes sem cópia. Alternar entre 2025 e 2021 e aplicar o filtro. Devem variar os gráficos 2, 5 e 6. Manter as duas séries históricas e a simulação independentes. Ver [importação](documentacao/parte_II/10_superset_importacao_validacao.md) e [métricas](documentacao/parte_II/11_dashboard_superset_6_graficos.md).
+
+As exportações dos dois painéis foram guardadas em rascunho. Após importar, abrir cada painel e, se aparecer Draft, publicar pela interface do Superset quando for necessário disponibilizá-lo aos utilizadores autorizados. Confirmar Published e testar o acesso com a conta da demonstração. Na instalação do grupo, os dois já foram publicados. Ver [resultados e verificação de persistência](documentacao/parte_II/17_fecho_tecnico.md).
+
+### 5. Desempenho e evidências
+
+~~~cmd
+src\analytics\benchmark_energia.cmd
+python src\tests\auditoria_entrega.py
+~~~
+
+O primeiro comando cria um novo ficheiro de medições. O segundo confere os controlos históricos e os dois ensaios arquivados sem recorrer ao Docker. Ver [benchmark](documentacao/parte_II/12_benchmark_energia.md) e [qualidade, privacidade e rastreabilidade](documentacao/parte_II/13_qualidade_privacidade_rastreabilidade.md).

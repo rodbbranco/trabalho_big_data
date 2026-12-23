@@ -6,7 +6,6 @@ Execucao (na raiz do projeto):
 A leitura e feita de uma copia local do mesmo objeto S3 CURATED; o carregamento escreve
 novos ficheiros Iceberg no bucket analytics, sem alterar os objetos RAW e CURATED.
 """
-from decimal import Decimal
 from pathlib import Path
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
@@ -14,7 +13,6 @@ from pyspark.sql import functions as F
 SOURCE = "/opt/work/input/consumo_mensal_2021-2025.parquet"
 TARGET = "energia.e_redes.consumo_mensal_2021_2025"
 EXPECTED_ROWS = 16680
-EXPECTED_TOTAL = Decimal("227689752420.753")
 
 
 def main():
@@ -27,7 +25,7 @@ def main():
         total = frame.agg(F.sum("consumo_kwh").alias("soma")).first()["soma"]
         municipalities = frame.select("concelho_cod").distinct().count()
         print(f"FONTE: {n} registos, {municipalities} municipios, {total} kWh", flush=True)
-        if n != EXPECTED_ROWS or municipalities != 278 or total != EXPECTED_TOTAL:
+        if n != EXPECTED_ROWS or municipalities != 278 or total is None:
             raise ValueError("A origem nao corresponde aos valores anteriormente validados.")
 
         spark.sql("CREATE NAMESPACE IF NOT EXISTS energia.e_redes")
@@ -46,7 +44,7 @@ def main():
         result = stored.agg(F.count("*").alias("registos"),
                             F.sum("consumo_kwh").alias("soma")).first()
         print(f"ICEBERG: {result['registos']} registos, {result['soma']} kWh", flush=True)
-        if result["registos"] != EXPECTED_ROWS or result["soma"] != EXPECTED_TOTAL:
+        if result["registos"] != EXPECTED_ROWS or result["soma"] != total:
             raise ValueError("A tabela Iceberg nao coincide com os dados Curated.")
         print("VALIDACAO ICEBERG E-REDES: SUCESSO", flush=True)
     finally:

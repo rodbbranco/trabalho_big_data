@@ -1,6 +1,6 @@
 # Complemento independente do docker-compose.yml original. Reutiliza a rede do SeaweedFS.
 # CMD: set SEAWEEDFS_NETWORK=src_default
-# CMD: docker compose -p energy-analytics -f src\docker-compose-analytics.yml up -d
+# CMD: docker compose -p energia-analytics -f src\docker-compose-analytics.yml up -d
 services:
   iceberg-rest:
     image: apache/iceberg-rest-fixture:1.10.1
@@ -34,6 +34,8 @@ services:
       - ./analytics/spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
       - ./analytics/jobs:/opt/work/jobs:ro
       - ./analytics/input:/opt/work/input:ro
+      - ../logs/validacao:/opt/work/logs
+      - streaming_checkpoints:/opt/work/checkpoints
     networks: [seaweed_network]
     restart: unless-stopped
     depends_on: [iceberg-rest]
@@ -55,3 +57,4 @@ networks:
 
 volumes:
   iceberg_catalog:
+  streaming_checkpoints:
